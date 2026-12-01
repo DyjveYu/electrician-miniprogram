@@ -1,5 +1,6 @@
 const orderEntry = require('../../../utils/orderEntry');
 const personalOrder = require('../../../utils/personalOrder');
+const orderContact = require('../../../utils/orderContact');
 const enterpriseSession = require('../../../utils/enterpriseSession');
 const { regionError, isTakeSuccess } = require('../../../utils/orderTakeFeedback');
 // pages/order/detail/detail.js
@@ -51,6 +52,7 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   onShow() {
+    this._detailHidden = false;
     // 检查是否被冻结
     if (app.checkFrozenAndRedirect()) {
       return;
@@ -66,16 +68,14 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   onHide() {
-    this._detailRequest = null;
-    this._fetchingDetail = false;
+    this._detailHidden = true;
     this._firstShowSkipped = true;
-    this.clearOwnerContact();
+    orderContact.clear(this);
   },
 
-  clearOwnerContact() {
-    if (this.data.order?.ownerContactPhone) {
-      this.setData({ order: { ...this.data.order, ownerContactPhone: '', contact_phone: '', contactPhone: '' } });
-    }
+  resetOrderDetailSession() {
+    orderContact.clear(this);
+    if (this.data.order) this.setData({ order: null });
   },
 
   onUnload() { this.onHide(); this._detailUnloaded = true; },
@@ -87,8 +87,8 @@ require('../../../utils/visitCapture').register(Page, {
   // 加载订单详情
   loadOrderDetail() {
     // 避免并发重复请求触发后端限流
-    if (this._fetchingDetail || this._detailUnloaded) return;
-    this.clearOwnerContact();
+    if (this._fetchingDetail || this._detailHidden || this._detailUnloaded) return;
+    orderContact.clear(this);
     this._fetchingDetail = true;
     const app = getApp();
 
@@ -114,7 +114,9 @@ require('../../../utils/visitCapture').register(Page, {
         if (ok) {
           // 兼容后端返回结构：{ data: { order: {...} } }
           const raw = res?.data?.data?.order || res?.data?.data || {};
-          if (raw.is_order_owner === true && String(raw.id) !== String(request.id)) {
+          const appRole = app.globalData.currentRole || 'user';
+          const contact = orderContact.fields(raw, appRole);
+          if ((raw.is_order_owner === true || contact.showOrderUserPhone) && String(raw.id) !== String(request.id)) {
             this.setData({ order: null });
             return;
           }
@@ -173,8 +175,7 @@ require('../../../utils/visitCapture').register(Page, {
             createTime: this.formatOrderTime(raw.createTime || raw.created_at),
             serviceTypeName: raw.serviceTypeName || (raw.serviceType && raw.serviceType.name) || '',
             contactName: raw.contactName || raw.contact_name,
-            contactPhone: raw.contactPhone || raw.contact_phone,
-            contactPhoneMasked: this.maskPhone(raw.contactPhone || raw.contact_phone),
+            ...contact,
             address: raw.address || raw.service_address,
             images: Array.isArray(raw.images) ? raw.images.map(normalizeImageUrl) : [],
             workContent: raw.workContent || raw.repair_content || '',
@@ -193,6 +194,8 @@ require('../../../utils/visitCapture').register(Page, {
             // 工单类型中文映射
             orderTypeText: personalOrder.labels(raw).orderTypeText
           };
+          delete order.order_user_phone;
+          delete order.contact_phone;
 
           // 计算“维修安装费”合计（仅在进行中/待评价/已完成展示）
           const prepayNum = Number(order.amount) || 0;
@@ -201,7 +204,6 @@ require('../../../utils/visitCapture').register(Page, {
           const installFee = showInstallTotal ? (prepayNum + repairNum).toFixed(2) : null;
 
           // 计算底部操作权限标记，避免按钮不显示
-          const appRole = app.globalData.currentRole || 'user';
           const flags = this.computeActionFlags({ ...order, status: normalizedStatus }, appRole);
           this.setData({
             currentRole: appRole,
@@ -465,9 +467,8 @@ require('../../../utils/visitCapture').register(Page, {
           },
           success: (res) => {
             wx.hideLoading();
-            const code = res?.data?.code;
-            const ok = code === 0 || code === 200 || res.statusCode === 200 || res?.data?.success === true;
-            if (ok) {
+            if (isTakeSuccess(res)) {
+              orderContact.clear(this);
               wx.showToast({
                 title: '退单成功',
                 icon: 'success',
@@ -1001,15 +1002,6 @@ require('../../../utils/visitCapture').register(Page, {
   // 工单类型映射
   getOrderTypeText(orderType) {
     return personalOrder.typeName(orderType);
-  },
-
-  // 手机号脱敏：138****5678
-  maskPhone(phone) {
-    if (!phone || typeof phone !== 'string') return '';
-    if (phone.length >= 11) {
-      return phone.slice(0, 3) + '****' + phone.slice(-4);
-    }
-    return phone;
   },
 
   // 检测推荐达人开通条件并弹窗提示

@@ -128,12 +128,20 @@
     </view>
 
     <!-- 服务地址 -->
-    <view class="section card">
+    <view wx:if="{{currentRole === 'electrician' && order.showOrderUserPhone}}" class="section card">
+      <view class="info-row">
+        <text class="label">下单人电话</text>
+        <text wx:if="{{order.orderUserPhone}}" class="value contact-phone" data-phone="{{order.orderUserPhone}}" bindtap="makePhoneCall">{{order.orderUserPhone}}</text>
+        <text wx:else class="value">暂无号码</text>
+      </view>
+    </view>
+    <view wx:if="{{order.address || order.contactName || order.contactDisplay}}" class="section card">
       <view class="section-title">服务地址</view>
       <view class="address-info">
         <view class="contact-row">
           <text class="contact-name">{{order.contactName}}</text>
-          <text class="contact-phone" bindtap="makePhoneCall" data-phone="{{order.contactPhone}}">{{order.ownerContactPhone || order.contactPhoneMasked}}</text>
+          <text wx:if="{{order.contactPhone}}" class="contact-phone" data-phone="{{order.contactPhone}}" bindtap="makePhoneCall">{{order.contactDisplay}}</text>
+          <text wx:elif="{{order.contactDisplay}}" class="contact-phone">{{order.contactDisplay}}</text>
         </view>
         <view class="address-detail">{{order.address}}</view>
       </view>

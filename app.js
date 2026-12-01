@@ -1,5 +1,6 @@
 const visitCapture = require('./utils/visitCapture');
 const orderEntry = require('./utils/orderEntry');
+const orderContact = require('./utils/orderContact');
 const enterpriseSession = require('./utils/enterpriseSession');
 // app.js
 const log = require('./utils/log.js');
@@ -328,6 +329,7 @@ App({
     visitCapture.syncSession(userInfo);
     orderEntry.clear();
     this._orderSessionVersion = (this._orderSessionVersion || 0) + 1;
+    orderContact.resetOpenDetails();
     // 会话凭据及完整用户资料不输出日志。
 
     this.globalData.userInfo = userInfo;
@@ -347,6 +349,7 @@ App({
     visitCapture.resetSession();
     orderEntry.clear();
     this._orderSessionVersion = (this._orderSessionVersion || 0) + 1;
+    orderContact.resetOpenDetails();
     this._enterpriseCertificationSession = null;
     this._enterpriseCacheCheck = null;
     this._enterpriseVerification = null;

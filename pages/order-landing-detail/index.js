@@ -1,6 +1,7 @@
 const orderEntry = require('../../utils/orderEntry');
 const enterpriseSession = require('../../utils/enterpriseSession');
 const personalOrder = require('../../utils/personalOrder');
+const orderContact = require('../../utils/orderContact');
 const { regionError, isTakeSuccess } = require('../../utils/orderTakeFeedback');
 // pages/order-landing-detail/index.js
 // 落地页订单详情（独立副本）—— 所有操作后留在本页刷新，不跳转其他页面
@@ -46,6 +47,7 @@ require('../../utils/visitCapture').register(Page, {
   },
 
   onShow() {
+    this._detailHidden = false;
     if (app.checkFrozenAndRedirect && app.checkFrozenAndRedirect()) return;
     if (!this._firstShowSkipped) {
       this._firstShowSkipped = true;
@@ -57,16 +59,14 @@ require('../../utils/visitCapture').register(Page, {
   },
 
   onHide() {
-    this._detailRequest = null;
-    this._fetchingDetail = false;
+    this._detailHidden = true;
     this._firstShowSkipped = true;
-    this.clearOwnerContact();
+    orderContact.clear(this);
   },
 
-  clearOwnerContact() {
-    if (this.data.order?.ownerContactPhone) {
-      this.setData({ order: { ...this.data.order, ownerContactPhone: '', contact_phone: '', contactPhone: '' } });
-    }
+  resetOrderDetailSession() {
+    orderContact.clear(this);
+    if (this.data.order) this.setData({ order: null });
   },
 
   onUnload() { this.onHide(); this._detailUnloaded = true; },
@@ -83,8 +83,8 @@ require('../../utils/visitCapture').register(Page, {
 
   // ── 加载订单详情 ──
   loadOrderDetail() {
-    if (this._fetchingDetail || this._detailUnloaded) return;
-    this.clearOwnerContact();
+    if (this._fetchingDetail || this._detailHidden || this._detailUnloaded) return;
+    orderContact.clear(this);
     this._fetchingDetail = true;
 
     const request = { id: this.data.orderId, account: orderEntry.key(app), token: app.globalData.token };
@@ -106,7 +106,9 @@ require('../../utils/visitCapture').register(Page, {
         const ok = code === 0 || code === 200 || res.statusCode === 200 || res?.data?.success === true;
         if (ok) {
           const raw = res?.data?.data?.order || res?.data?.data || {};
-          if (raw.is_order_owner === true && String(raw.id) !== String(request.id)) {
+          const appRole = app.globalData.currentRole || 'user';
+          const contact = orderContact.fields(raw, appRole);
+          if ((raw.is_order_owner === true || contact.showOrderUserPhone) && String(raw.id) !== String(request.id)) {
             this.setData({ order: null });
             return;
           }
@@ -145,8 +147,7 @@ require('../../utils/visitCapture').register(Page, {
             createTime: this.formatOrderTime(raw.createTime || raw.created_at),
             serviceTypeName: raw.serviceTypeName || (raw.serviceType && raw.serviceType.name) || '',
             contactName: raw.contactName || raw.contact_name,
-            contactPhone: raw.contactPhone || raw.contact_phone,
-            contactPhoneMasked: this.maskPhone(raw.contactPhone || raw.contact_phone),
+            ...contact,
             address: raw.address || raw.service_address,
             images: Array.isArray(raw.images) ? raw.images.map(normalizeImageUrl) : [],
             workContent: raw.workContent || raw.repair_content || '',
@@ -160,13 +161,14 @@ require('../../utils/visitCapture').register(Page, {
             projActualAmount: raw.projTotalAmount ? (Number(raw.projTotalAmount) * 0.85).toFixed(2) : null,
             orderTypeText: personalOrder.labels(raw).orderTypeText
           };
+          delete order.order_user_phone;
+          delete order.contact_phone;
 
           const prepayNum = Number(order.amount) || 0;
           const repairNum = Number(order.repairAmount) || 0;
           const showInstallTotal = ['in_progress', 'pending_review', 'completed_settled'].includes(normalizedStatus);
           const installFee = showInstallTotal ? (prepayNum + repairNum).toFixed(2) : null;
 
-          const appRole = app.globalData.currentRole || 'user';
           const flags = this.computeActionFlags({ ...order, status: normalizedStatus }, appRole);
           this.setData({
             currentRole: appRole,
@@ -365,10 +367,10 @@ require('../../utils/visitCapture').register(Page, {
           success: (res) => {
             wx.hideLoading();
             if (isTakeSuccess(res)) {
+              orderContact.clear(this);
               this.setData({ takeSucceeded: false });
               wx.showToast({ title: '退单成功', icon: 'success' });
-              // 留在本页刷新
-              setTimeout(() => this.loadOrderDetail(), 1000);
+              this.loadOrderDetail();
             } else {
               wx.showToast({ title: res?.data?.message || '退单失败', icon: 'none' });
             }
@@ -680,12 +682,6 @@ require('../../utils/visitCapture').register(Page, {
 
   getOrderTypeText(orderType) {
     return personalOrder.typeName(orderType);
-  },
-
-  maskPhone(phone) {
-    if (!phone || typeof phone !== 'string') return '';
-    if (phone.length >= 11) return phone.slice(0, 3) + '****' + phone.slice(-4);
-    return phone;
   },
 
   _checkReferrerQualification() { /* keep for compatibility */ }

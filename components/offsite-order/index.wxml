@@ -10,7 +10,6 @@
       <view class="section-title">订单信息</view>
       <view class="info-row"><text class="label">订单号：</text><text class="value">{{order.orderNumber || order.order_no}}</text></view>
       <view class="info-row"><text class="label">工单类型：</text><text class="value">{{order.orderTypeText}}</text></view>
-      <view class="info-row" wx:if="{{order.ownerContactPhone}}"><text class="label">联系人电话：</text><text class="value">{{order.ownerContactPhone}}</text></view>
       <view class="info-row"><text class="label">服务方式：</text><text class="value">不上门服务</text></view>
       <view class="info-row"><text class="label">所需资质：</text><text class="value">{{order.requiredCertName}}</text></view>
       <view class="info-row" wx:if="{{order.electricityTypeName}}"><text class="label">用电类型：</text><text class="value">{{order.electricityTypeName}}</text></view>
@@ -21,10 +20,22 @@
       <view class="info-row offsite-created" wx:if="{{order.createTime}}"><text class="label">创建时间：</text><text class="value">{{order.createTime}}</text></view>
     </view>
 
-    <view class="section card" wx:if="{{role === 'electrician' && order.electrician_id && order.contactPhone}}">
-      <view class="section-title">联系信息</view>
-      <view class="contact-row"><text class="contact-name">{{order.contactName}}</text><text class="contact-phone">{{order.contactPhoneMasked}}</text></view>
-      <button class="offsite-button secondary {{busy ? 'is-disabled' : ''}}" data-phone="{{order.contactPhone}}" bindtap="call" disabled="{{busy}}">联系下单人</button>
+    <view class="section card" wx:if="{{role === 'electrician' && order.showOrderUserPhone}}">
+      <view class="info-row">
+        <text class="label">下单人电话</text>
+        <text wx:if="{{order.orderUserPhone}}" class="value contact-phone" data-phone="{{order.orderUserPhone}}" bindtap="call">{{order.orderUserPhone}}</text>
+        <text wx:else class="value">暂无号码</text>
+      </view>
+    </view>
+
+    <view class="section card" wx:if="{{order.ownerContactPhone || (role === 'electrician' && order.showOrderUserPhone && order.contactDisplay)}}">
+      <view class="section-title">服务地址</view>
+      <view class="contact-row">
+        <text class="contact-name">{{order.contactName}}</text>
+        <text wx:if="{{order.contactPhone}}" class="contact-phone" data-phone="{{order.contactPhone}}" bindtap="call">{{order.contactDisplay}}</text>
+        <text wx:else class="contact-phone">{{order.contactDisplay}}</text>
+      </view>
+      <view wx:if="{{order.address}}">{{order.address}}</view>
     </view>
 
     <view class="section card" wx:if="{{(role === 'user' || role === 'enterprise') && order.electrician.id}}">

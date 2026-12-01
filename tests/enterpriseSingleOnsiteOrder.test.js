@@ -152,6 +152,48 @@ test('M5.5: owner phone uses the order value only, across both detail pages and 
   assert.equal(model.labels(order({ contact_phone: '139****0111' })).ownerContactPhone, '');
 });
 
+for (const file of ['pages/order/detail/detail.js', 'pages/order-landing-detail/index.js']) {
+  test(`M10.1 ${file}: contact numbers stay separate and late responses cannot restore them`, () => {
+    const h = harness();
+    h.app.login({ id: 7, current_role: 'electrician' }, 'isolated-token');
+    const page = h.page(file);
+    const account = '13900000888';
+    const contact = '13900000999';
+    const participant = order({ is_order_owner: false, order_user_phone: account, contact_phone: contact, service_mode: 'off_site', status: 'accepted' });
+    const dialed = [];
+    h.wx.makePhoneCall = ({ phoneNumber }) => dialed.push(phoneNumber);
+
+    page.onLoad({ id: '10' });
+    h.respond(0, { order: order({ is_order_owner: false, status: 'pending', contact_phone_masked: '139****0999' }) });
+    assert.equal(page.data.order.showOrderUserPhone, false);
+    assert.equal(page.data.order.contactPhone, '');
+    assert.equal(page.data.order.contactDisplay, '139****0999');
+    page.loadOrderDetail();
+    h.respond(1, { order: participant });
+    assert.equal(page.data.order.orderUserPhone, account);
+    assert.equal(page.data.order.contactDisplay, contact);
+    const dial = page.data.order.isOffsite ? h.component('components/offsite-order/index.js').call : page.makePhoneCall;
+    dial({ currentTarget: { dataset: { phone: page.data.order.orderUserPhone } } });
+    dial({ currentTarget: { dataset: { phone: page.data.order.contactPhone } } });
+    assert.deepEqual(dialed, [account, contact]);
+
+    page.loadOrderDetail();
+    assert.equal(page.data.order.orderUserPhone, '');
+    page.onHide();
+    h.respond(2, { order: participant });
+    assert.equal(page.data.order.orderUserPhone, '');
+    page.onShow();
+    h.respond(3, { order: { ...participant, order_user_phone: null } });
+    assert.equal(page.data.order.showOrderUserPhone, true);
+    assert.equal(page.data.order.orderUserPhone, '');
+
+    page.loadOrderDetail();
+    h.app.login({ id: 22, current_role: 'enterprise' }, 'other-token');
+    h.respond(4, { order: participant });
+    assert.equal(page.data.order, null);
+  });
+}
+
 test('enterprise legacy and project payments keep their old paths and have no new agreement gate', async () => {
   for (const extra of [{ service_mode: null, required_cert_type: null }, { order_type: 'enterprise_project', status: 'pending_payment', service_mode: null, required_cert_type: null }]) {
     const { p, posted } = pay(extra); await flush();
