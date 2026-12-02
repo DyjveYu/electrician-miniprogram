@@ -10,7 +10,7 @@
     <text class="create-navigation-title">{{userType === 'enterprise' ? '创建企业订单' : '创建个人订单'}}</text>
   </view>
 </view>
-<view class="page-container order-create-form">
+<view class="page-container order-create-form {{userType === 'user' ? 'personal-order-form' : ''}}">
   <view class="address-error" wx:if="{{submissionUncertain}}"><text>提交结果未确认，请先查看我的订单，避免重复下单</text><button bindtap="viewOrders">查看我的订单</button></view>
   <!-- 单日快修 / 个人用户表单 -->
 
@@ -24,7 +24,7 @@
   <!-- 问题描述 -->
   <view class="form-section">
     <view class="section-title">{{descriptionTitle}}</view>
-    <textarea placeholder="请填写服务内容..."
+    <textarea placeholder="请填写服务内容..." placeholder-class="{{userType === 'user' ? 'personal-field-placeholder' : ''}}"
               value="{{description}}"
               bindinput="onDescriptionInput"
               maxlength="150"

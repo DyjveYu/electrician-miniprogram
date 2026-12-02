@@ -959,7 +959,8 @@
 .order-create-navigation .create-navigation-action::after { border: 0; }
 .order-create-form { padding: 16rpx 16rpx calc(152rpx + env(safe-area-inset-bottom)); background: #f4f5f5; }
 .order-create-form > .form-section { margin-bottom: 14rpx; padding: 14rpx 18rpx; }
-.order-create-form .service-type-section .section-title { padding-bottom: 12rpx; border-bottom: 1rpx solid #aecac2; }
+.order-create-form .service-type-section .section-title,
+.personal-order-form > .form-section > .section-title { padding-bottom: 12rpx; border-bottom: 1rpx solid #aecac2; }
 .order-create-form .enterprise-service-options { justify-content: space-between; padding: 0 10rpx 6rpx; }
 .order-create-form .enterprise-service-card {
   flex: 0 1 38%;
@@ -1009,3 +1010,43 @@
 }
 
 .create-navigation-return { display: flex; align-items: center; }
+
+.personal-order-form > .form-section .personal-field-placeholder,
+.personal-order-form > .form-section .placeholder {
+  font-size: 18px;
+  font-weight: 500;
+  color: #666666;
+}
+
+.personal-order-form > .form-section .desc-textarea,
+.personal-order-form > .form-section .form-item .value {
+  color: #222222;
+}
+
+.personal-order-form > .form-section .required {
+  color: #ff5500;
+}
+
+.personal-order-form .enterprise-service-options {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.personal-order-form .enterprise-service-card {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 500;
+  color: #222222;
+}
+
+.personal-order-form .service-caption {
+  font-size: 15px;
+  font-weight: 500;
+  color: #666666;
+}
+
+.personal-order-form .electricity-type-item {
+  font-size: 15px;
+  color: #222222;
+}
