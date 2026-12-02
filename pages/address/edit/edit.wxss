@@ -118,3 +118,39 @@
   color: #333;
   margin-bottom: 4rpx;
 }
+.single-address-editor .label {
+  font-size: 16px;
+  color: #222222;
+}
+
+.single-address-editor .input,
+.single-address-editor .textarea,
+.single-address-editor .location-name,
+.single-address-editor .region-text {
+  font-size: 17px;
+  font-weight: 500;
+  color: #222222;
+}
+
+.single-address-editor .placeholder,
+.single-address-editor .address-editor-placeholder {
+  font-size: 17px;
+  font-weight: 500;
+  color: #666666;
+}
+
+.single-address-editor .input,
+.single-address-editor .textarea,
+.single-address-editor .region-selector,
+.single-address-editor .location-content {
+  min-width: 0;
+}
+
+.single-address-editor .location-content {
+  overflow-wrap: anywhere;
+}
+
+.single-address-editor .save-btn {
+  font-size: 17px;
+  font-weight: 500;
+}

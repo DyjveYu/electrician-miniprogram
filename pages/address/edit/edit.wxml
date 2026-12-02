@@ -1,10 +1,10 @@
 <!--pages/address/edit/edit.wxml-->
-<view class="container">
+<view class="container {{singleAddress ? 'single-address-editor' : ''}}">
   <view class="form-section">
     <!-- 地址信息 (置顶) -->
     <view class="form-group">
       <view class="form-item" bindtap="chooseLocation">
-        <text class="label">所在地区</text>
+        <text class="label">{{singleAddress ? '所在选区' : '所在地区'}}</text>
         <view class="region-selector">
           <view class="location-content" wx:if="{{formData.province}}">
             <text class="location-name" wx:if="{{formData.locationName}}">{{formData.locationName}}</text>
@@ -19,7 +19,7 @@
         <text class="label">详细地址</text>
         <textarea
           class="textarea"
-          placeholder="请输入详细地址（街道、门牌号等）"
+          placeholder="请输入详细地址（街道、门牌号等）" placeholder-class="{{singleAddress ? 'address-editor-placeholder' : ''}}"
           value="{{formData.detail}}"
           bindinput="onDetailInput"
           maxlength="100"
@@ -33,7 +33,7 @@
         <text class="label">联系人</text>
         <input
           class="input"
-          placeholder="请输入联系人姓名"
+          placeholder="请输入联系人姓名" placeholder-class="{{singleAddress ? 'address-editor-placeholder' : ''}}"
           value="{{formData.contactName}}"
           bindinput="onContactNameInput"
         />
@@ -43,7 +43,7 @@
         <text class="label">联系电话</text>
         <input
           class="input"
-          placeholder="请输入联系电话"
+          placeholder="请输入联系电话" placeholder-class="{{singleAddress ? 'address-editor-placeholder' : ''}}"
           value="{{formData.contactPhone}}"
           bindinput="onContactPhoneInput"
           type="number"
@@ -71,7 +71,7 @@
       bindtap="saveAddress"
       disabled="{{saving}}"
     >
-      {{saving ? '保存中...' : '保存'}}
+      {{saving ? '保存中...' : (singleAddress ? '确认地址与电话' : '保存')}}
     </button>
   </view>
 </view>
