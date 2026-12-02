@@ -23,17 +23,18 @@
   </view>
   <!-- 问题描述 -->
   <view class="form-section">
-    <view class="section-title">{{descriptionTitle}}</view>
+    <view class="section-title description-heading">
+      <text class="description-heading-text">{{descriptionTitle}}</text>
+      <button class="voice-btn {{isRecording ? 'voice-btn-recording' : ''}}" catchtap="onMicTap">
+        <view class="voice-wave" aria-hidden="true"></view>
+        <text>{{isRecording ? '录音中…' : '语音转文字'}}</text>
+      </button>
+    </view>
     <textarea placeholder="订单服务需求文字描述，请填写主要需求：例如：灯不亮了；安装电热水器；修空调" placeholder-class="{{userType === 'user' ? 'personal-field-placeholder' : ''}}"
               value="{{description}}"
               bindinput="onDescriptionInput"
               maxlength="150"
               class="desc-textarea"/>
-    <!-- 语音输入按钮：白底长方形 -->
-    <view class="voice-btn {{isRecording ? 'voice-btn-recording' : ''}}" catchtap="onMicTap">
-      <image class="voice-btn-icon ui-icon" src="/images/content-ui/mic.svg" mode="aspectFit" aria-hidden="true" />
-      <text class="voice-btn-text">{{isRecording ? '录音中…' : '订单语音描述'}}</text>
-    </view>
   </view>
 
   <!-- 上传图片 -->
