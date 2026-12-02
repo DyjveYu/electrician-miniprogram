@@ -5,11 +5,12 @@ require('../../../utils/visitCapture').register(Page, {
   data: {
     addresses: [],
     loading: false,
-    from: '' // 来源页面
+    from: '', // 来源页面
+    singleAddress: false
   },
 
   onLoad(options) {
-    this.setData({ from: options.from || '' });
+    this.setData({ from: options.from || '', singleAddress: ['user', 'enterprise'].includes(app.globalData.userInfo?.current_role) });
     this.loadAddresses();
   },
 

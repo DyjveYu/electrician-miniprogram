@@ -117,9 +117,6 @@
     </view>
     <scroll-view scroll-y="true" class="sheet-body">
       <view class="address-card {{item.isDefault ? 'address-card-default' : ''}}" wx:for="{{addresses}}" wx:key="id">
-        <view class="default-badge" wx:if="{{item.isDefault}}">
-          <text class="default-badge-text">默认</text>
-        </view>
         <view class="address-card-main" bindtap="selectAddress" data-address="{{item}}">
           <view class="addr-title-row">
             <text class="addr-name">{{item.contactName}}</text>
@@ -133,7 +130,7 @@
       </view>
       <view class="empty-tip" wx:if="{{!loadingAddresses && !addressError && addresses.length === 0}}">暂无地址，请新增</view>
     </scroll-view>
-    <view class="sheet-footer">
+    <view class="sheet-footer" wx:if="{{!loadingAddresses && !addressError && addresses.length === 0}}">
       <button class="footer-btn-add" bindtap="addAddress">添加服务地址</button>
     </view>
   </view>

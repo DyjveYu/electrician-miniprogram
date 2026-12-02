@@ -52,7 +52,7 @@
     </view>
 
     <!-- 默认地址 -->
-    <view class="form-group">
+    <view class="form-group" wx:if="{{!singleAddress}}">
       <view class="form-item switch-item" bindtap="toggleDefault">
         <text class="label">设为默认地址</text>
         <switch

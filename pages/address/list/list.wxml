@@ -16,7 +16,7 @@
           <text class="contact-phone">{{item.city}}</text>
           <text class="contact-phone">{{item.district}}</text>
           <text class="contact-phone">{{item.detail}}</text>
-          <view class="default-badge" wx:if="{{item.isDefault}}">
+          <view class="default-badge" wx:if="{{!singleAddress && item.isDefault}}">
             <text>默认</text>
           </view>
         </view>
@@ -27,7 +27,7 @@
         <view class="action-btn edit" data-id="{{item.id}}" catchtap="editAddress">
           <text>编辑</text>
         </view>
-        <view class="action-btn delete" data-id="{{item.id}}" catchtap="deleteAddress">
+        <view wx:if="{{!singleAddress}}" class="action-btn delete" data-id="{{item.id}}" catchtap="deleteAddress">
           <text>删除</text>
         </view>
       </view>
@@ -44,7 +44,7 @@
   </view>
 
   <!-- 添加地址按钮 -->
-  <view class="add-section" wx:if="{{addresses.length > 0}}">
+  <view class="add-section" wx:if="{{!singleAddress && addresses.length > 0}}">
     <button class="add-btn" bindtap="addAddress">
       + 添加新地址
     </button>

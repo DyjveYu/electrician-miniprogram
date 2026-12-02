@@ -4,6 +4,7 @@ const orderEntry = require('../../../utils/orderEntry');
 require('../../../utils/visitCapture').register(Page, {
   data: {
     addressId: '',
+    singleAddress: false,
     formData: {
       contactName: '',
       contactPhone: '',
@@ -21,7 +22,9 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   onLoad(options = {}) {
-    this._account = orderEntry.key(getApp());
+    const app = getApp();
+    this._account = orderEntry.key(app);
+    this.setData({ singleAddress: ['user', 'enterprise'].includes(app.globalData.userInfo?.current_role) });
     this._unloaded = false;
     if (options.id) {
       this.setData({ addressId: options.id, isEdit: true });

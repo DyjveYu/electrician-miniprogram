@@ -498,9 +498,10 @@ require('../../../utils/visitCapture').register(Page, {
       if (this._current() && selection === this._selectionVersion) this._applyAddress(this._mapAddress(result.address));
     } catch (error) {
       if (!this._current() || selection !== this._selectionVersion) return;
-      if ([403, 404].includes(error.status)) {
+      if ([403, 404, 409].includes(error.status)) {
         this.setData({ selectedAddress: null, selectedAddressStr: '', projectRegion: ['', '', ''], projectAddressDetail: '', showAddressSheet: true });
         this.updateAddressSubmit();
+        if (error.status === 409) return this.loadAddresses();
       }
       this.setData({ addressError: error.message || '地址加载失败，请重试' });
     }
