@@ -125,15 +125,15 @@ test('project review page submits the displayed stage and guards duplicate click
 
 test('enterprise single and project share multi-select options, while personal selection remains scalar', async () => {
   const { h, p } = await create();
-  p.onEnterpriseCertChange({ detail: { value: ['construction', 'low_voltage', 'high_voltage'] } });
+  p.onRequiredCertChange({ detail: { value: ['construction', 'low_voltage', 'high_voltage'] } });
   assert.equal(p.data.requiredCertType, 'low_voltage,high_voltage,construction');
-  assert.equal(p.data.enterpriseLowChecked, true); assert.equal(p.data.enterpriseHighChecked, true); assert.equal(p.data.enterpriseConstructionChecked, true);
+  assert.equal(p.data.lowCertChecked, true); assert.equal(p.data.highCertChecked, true); assert.equal(p.data.constructionCertChecked, true);
   assert.equal(p.data.canSubmit, true);
   const model = h.load('utils/personalOrder.js');
   assert.equal(model.labels({ order_type: 'enterprise_quick', service_mode: 'on_site', required_cert_type: p.data.requiredCertType }).requiredCertName, '低压电工 / 高压电工 / 建筑电工');
-  assert.equal(model.labels({ order_type: 'personal_quick', service_mode: 'on_site', required_cert_type: p.data.requiredCertType }).requiredCertName, '未记录');
-  p.onEnterpriseCertChange({ detail: { value: [] } }); assert.equal(p.data.canSubmit, false);
-  p.onEnterpriseCertChange({ detail: { value: ['construction', 'low_voltage'] } }); count(p, 100); dates(p); p.onProjAmountInput({ detail: { value: '1000' } });
+  assert.equal(model.labels({ order_type: 'personal_quick', service_mode: 'on_site', required_cert_type: p.data.requiredCertType }).requiredCertName, '低压电工 / 高压电工 / 建筑电工');
+  p.onRequiredCertChange({ detail: { value: [] } }); assert.equal(p.data.canSubmit, false);
+  p.onRequiredCertChange({ detail: { value: ['construction', 'low_voltage'] } }); count(p, 100); dates(p); p.onProjAmountInput({ detail: { value: '1000' } });
   assert.equal(p.data.enterpriseCountRange.length, 100); assert.equal(p.data.canSubmit, true);
   await p.submitOrder(); const post = h.calls.request.find(r => r.method === 'POST');
   assert.equal(post.data.projRequiredCount, 100); assert.equal(post.data.required_cert_type, 'low_voltage,construction');

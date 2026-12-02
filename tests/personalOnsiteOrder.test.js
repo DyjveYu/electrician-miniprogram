@@ -28,12 +28,19 @@ function payment(extra = {}, options = {}) {
   return { h, p, api, posts: () => posts };
 }
 
-test('personal generation defaults to low voltage and still validates a missing qualification', async () => {
+test('personal generation defaults to all three qualifications and still validates a missing qualification', async () => {
   const { h, p } = await create(null);
-  assert.equal(p.data.requiredCertType, 'low_voltage');
+  assert.equal(p.data.requiredCertType, 'low_voltage,high_voltage,construction');
+  assert.ok(p.data.lowCertChecked && p.data.highCertChecked && p.data.constructionCertChecked);
   assert.equal(p.data.agreePrepayTerms, false); assert.equal(p.data.hasOpenedAgreement, false); assert.equal(p.data.canSubmit, true);
-  p.setData({ requiredCertType: '' }); p.updateSubmitEnable(); assert.equal(p.data.canSubmit, false);
+  p.onRequiredCertChange({ detail: { value: [] } });
+  assert.equal(p.data.canSubmit, false);
+  assert.equal(p.data.requiredCertType, '');
   await p.submitOrder(); assert.equal(h.calls.request.filter(r => r.url.endsWith('/orders')).length, 0);
+  assert.match(h.calls.toast.at(-1).title, /至少选择一项/);
+  p.onRequiredCertChange({ detail: { value: ['construction', 'low_voltage'] } });
+  await p.submitOrder();
+  assert.equal(h.calls.request.find(r => r.url.endsWith('/orders')).data.required_cert_type, 'low_voltage,construction');
 });
 
 test('M6.1 personal offsite retains the draft and can return to onsite', async () => {

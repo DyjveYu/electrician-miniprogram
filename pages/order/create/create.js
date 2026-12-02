@@ -36,7 +36,7 @@ require('../../../utils/visitCapture').register(Page, {
     draftStartDate: '', draftEndDate: '', draftStartLabel: '', draftEndLabel: '', minProjectDate: '',
     createdIsProject: false, createdOrderId: 0,
     serviceMode: 'on_site',
-    requiredCertType: '', enterpriseLowChecked: false, enterpriseHighChecked: false, enterpriseConstructionChecked: false,
+    requiredCertType: '', lowCertChecked: false, highCertChecked: false, constructionCertChecked: false,
     showPrepay: false,
     createdPrepayAmount: '0.00',
     serviceTypes: [],
@@ -116,8 +116,10 @@ require('../../../utils/visitCapture').register(Page, {
     }
     this.setData({
       userType,
-      requiredCertType: 'low_voltage',
-      enterpriseLowChecked: userType === 'enterprise',
+      requiredCertType: userType === 'user' ? certOptions.serialize(certOptions.types) : 'low_voltage',
+      lowCertChecked: true,
+      highCertChecked: userType === 'user',
+      constructionCertChecked: userType === 'user',
       minProjectDate: projectOrder.today()
     });
     if (userType === 'enterprise' && wx.setNavigationBarTitle) wx.setNavigationBarTitle({ title: '创建企业订单' });
@@ -597,13 +599,12 @@ require('../../../utils/visitCapture').register(Page, {
     this.updateSubmitEnable();
   },
 
-  onEnterpriseCertChange(e) {
+  onRequiredCertChange(e) {
     const value = certOptions.serialize(e.detail.value);
-    this.setData({ requiredCertType: value, enterpriseLowChecked: value.split(',').includes('low_voltage'), enterpriseHighChecked: value.split(',').includes('high_voltage'), enterpriseConstructionChecked: value.split(',').includes('construction') });
+    this.setData({ requiredCertType: value, lowCertChecked: value.split(',').includes('low_voltage'), highCertChecked: value.split(',').includes('high_voltage'), constructionCertChecked: value.split(',').includes('construction') });
     this.updateSubmitEnable();
   },
 
-  onRequiredCertChange(e) { this.setData({ requiredCertType: e.detail.value }); this.updateSubmitEnable(); },
 
   confirmPersonalPrepay(e) {
     if (!this._current() || !this._visible || !this._createdOrderId || this._leavingForPay) return;
@@ -624,8 +625,8 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   validateForm() {
-    if (!supportsServiceMode(this.data) || !certOptions.parse(this.data.requiredCertType, this.data.userType === 'enterprise').length) {
-      wx.showToast({ title: supportsServiceMode(this.data) ? '请选择所需资质' : '企业多人不上门服务暂未开放', icon: 'none' });
+    if (!supportsServiceMode(this.data) || !certOptions.parse(this.data.requiredCertType, true).length) {
+      wx.showToast({ title: supportsServiceMode(this.data) ? (this.data.userType === 'user' ? '请至少选择一项电工资质' : '请选择所需资质') : '企业多人不上门服务暂未开放', icon: 'none' });
       return false;
     }
     if (!this._current() || this.data.submissionUncertain) {
@@ -774,7 +775,7 @@ require('../../../utils/visitCapture').register(Page, {
   updateSubmitEnable() {
     if (this.data.orderMode === 'project') { this.updateProjectSubmitEnable(); return; }
     const ok = !!this.data.selectedServiceTypeId && supportsServiceMode(this.data)
-      && certOptions.parse(this.data.requiredCertType, this.data.userType === 'enterprise').length > 0
+      && certOptions.parse(this.data.requiredCertType, true).length > 0
       && !!this.data.description?.trim() && this._addressUsable(this.data.selectedAddress)
       && (this.data.userType !== 'user' || !!this.data.electricityType)
       && !this._createdOrderId && !this.data.submissionUncertain;
@@ -879,7 +880,7 @@ require('../../../utils/visitCapture').register(Page, {
   updateProjectSubmitEnable() {
     const ok = this.data.userType === 'enterprise' && this.data.enterpriseCount > 1 && this.data.projectDateConfirmed
       && projectOrder.allowed(this.data.projStartDate, this.data.projEndDate) && (this.data.serviceMode === 'off_site' || projectOrder.money(this.data.projTotalAmount))
-      && supportsServiceMode(this.data) && certOptions.parse(this.data.requiredCertType, this.data.userType === 'enterprise').length > 0
+      && supportsServiceMode(this.data) && certOptions.parse(this.data.requiredCertType, true).length > 0
       && !!this.data.description?.trim() && this._addressUsable(this.data.selectedAddress)
       && !this._createdOrderId && !this.data.submissionUncertain;
     this.setData({ canSubmit: !!ok });

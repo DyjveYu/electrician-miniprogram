@@ -1118,3 +1118,21 @@
   font-size: 15px;
   color: #222222;
 }
+
+.personal-cert-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.personal-cert-options .cert-radio {
+  font-size: 15px;
+  font-weight: 500;
+  color: #222222;
+}
+
+.personal-cert-error {
+  display: block;
+  margin-top: 12rpx;
+  color: var(--clean-danger);
+}

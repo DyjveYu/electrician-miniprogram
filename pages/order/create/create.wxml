@@ -67,17 +67,13 @@
   </view>
 
   <view class="form-section">
-    <view class="section-title">{{userType === 'enterprise' ? '电工需要' : '所需资质'}} <text wx:if="{{userType !== 'enterprise'}}" class="required">*</text></view>
-    <checkbox-group wx:if="{{userType === 'enterprise'}}" class="enterprise-cert-options" bindchange="onEnterpriseCertChange">
-      <label class="cert-radio display-checkbox-label"><checkbox value="low_voltage" checked="{{enterpriseLowChecked}}" color="#16835c" />低压电工</label>
-      <label class="cert-radio display-checkbox-label"><checkbox value="high_voltage" checked="{{enterpriseHighChecked}}" color="#16835c" />高压电工</label>
-      <label class="cert-radio display-checkbox-label"><checkbox value="construction" checked="{{enterpriseConstructionChecked}}" color="#16835c" />建筑电工</label>
+    <view class="section-title">{{userType === 'enterprise' ? '电工需要' : '电工资质'}} <text wx:if="{{userType !== 'enterprise'}}" class="required">*</text></view>
+    <checkbox-group class="{{userType === 'enterprise' ? 'enterprise-cert-options' : 'personal-cert-options'}}" bindchange="onRequiredCertChange">
+      <label class="cert-radio {{userType === 'enterprise' ? 'display-checkbox-label' : ''}}"><checkbox value="low_voltage" checked="{{lowCertChecked}}" color="{{userType === 'enterprise' ? '#16835c' : '#09bb07'}}" />低压电工</label>
+      <label class="cert-radio {{userType === 'enterprise' ? 'display-checkbox-label' : ''}}"><checkbox value="high_voltage" checked="{{highCertChecked}}" color="{{userType === 'enterprise' ? '#16835c' : '#09bb07'}}" />高压电工</label>
+      <label class="cert-radio {{userType === 'enterprise' ? 'display-checkbox-label' : ''}}"><checkbox value="construction" checked="{{constructionCertChecked}}" color="{{userType === 'enterprise' ? '#16835c' : '#09bb07'}}" />建筑电工</label>
     </checkbox-group>
-    <radio-group wx:else bindchange="onRequiredCertChange">
-      <label class="cert-radio"><radio value="low_voltage" checked="{{requiredCertType === 'low_voltage'}}" color="#09bb07" />低压电工</label>
-      <label class="cert-radio"><radio value="high_voltage" checked="{{requiredCertType === 'high_voltage'}}" color="#09bb07" />高压电工</label>
-      <label class="cert-radio"><radio value="construction" checked="{{requiredCertType === 'construction'}}" color="#09bb07" />建筑电工</label>
-    </radio-group>
+    <text wx:if="{{userType === 'user' && !requiredCertType}}" class="personal-cert-error">请至少选择一项电工资质</text>
   </view>
   <block wx:if="{{userType === 'enterprise'}}">
     <view class="form-section enterprise-count-row">

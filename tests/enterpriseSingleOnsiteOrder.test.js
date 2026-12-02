@@ -12,7 +12,7 @@ async function create(requiredCertType = 'construction') {
   h.respond(h.calls.request.findIndex(r => r.url.endsWith('/addresses/default')), { address });
   await flush();
   p.setData({ description: '企业服务内容' });
-  if (requiredCertType) p.onEnterpriseCertChange({ detail: { value: [requiredCertType] } });
+  if (requiredCertType) p.onRequiredCertChange({ detail: { value: [requiredCertType] } });
   p.updateSubmitEnable();
   return { h, p };
 }
@@ -32,7 +32,7 @@ function pay(extra = {}, choice) {
 test('enterprise defaults to single onsite without pre-generation agreement, and accepts an address outside its certification district', async () => {
   const { p } = await create(null);
   assert.equal(p.data.requiredCertType, 'low_voltage');
-  assert.equal(p.data.enterpriseLowChecked, true);
+  assert.equal(p.data.lowCertChecked, true);
   assert.equal(p.data.orderMode, 'quick'); assert.equal(p.data.serviceMode, 'on_site'); assert.equal(p.data.canSubmit, true);
   assert.notEqual(p.data.selectedAddress.district, p.data.enterpriseCertDistrict);
   assert.equal(p.data.hasOpenedAgreement, false); assert.equal(p.data.agreePrepayTerms, false);

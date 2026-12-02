@@ -29,7 +29,7 @@ function labels(order) {
     projectStartDateName: projectDate(order.proj_start_time || order.projStartTime),
     projectEndDateName: projectDate(order.proj_end_time || order.projEndTime),
     serviceModeName: ({ on_site: '上门服务', off_site: '不上门服务' })[order.service_mode] || '未记录',
-    requiredCertName: require('./orderCertificateOptions').label(order.required_cert_type, ['enterprise_quick', 'enterprise_project'].includes(order.order_type)),
+    requiredCertName: require('./orderCertificateOptions').label(order.required_cert_type, ['personal_quick', 'enterprise_quick', 'enterprise_project'].includes(order.order_type)),
     electricityTypeName: ({ residential: '居民用电', industrial: '工商业用电' })[order.electricity_type] || '未记录'
   };
 }
