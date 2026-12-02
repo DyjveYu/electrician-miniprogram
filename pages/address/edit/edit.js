@@ -26,6 +26,7 @@ require('../../../utils/visitCapture').register(Page, {
     this._account = orderEntry.key(app);
     this.setData({ singleAddress: ['user', 'enterprise'].includes(app.globalData.userInfo?.current_role) });
     this._unloaded = false;
+    this._fromOrder = options.from === 'order-create';
     if (options.id) {
       this.setData({ addressId: options.id, isEdit: true });
       this.loadAddressDetail();
@@ -62,6 +63,7 @@ require('../../../utils/visitCapture').register(Page, {
             longitude: typeof item.longitude !== 'undefined' ? item.longitude : null,
             isDefault: !!(item.is_default || item.isDefault)
           };
+          this._initialAddressForm = JSON.stringify(mapped);
           this.setData({ formData: mapped });
         } else {
           wx.showToast({ title: res?.data?.message || '加载地址失败', icon: 'none' });
@@ -278,8 +280,12 @@ parseAddress(addressStr) {
 
   // 保存地址
   saveAddress() {
-    if (!this._current() || !this.validateForm()) return;
-    if (this.data.saving) return;
+    if (!this._current() || this.data.saving) return;
+    if (this._fromOrder && this.data.isEdit && this._initialAddressForm === JSON.stringify(this.data.formData)) {
+      this._finishAddressSave(this.data.addressId);
+      return;
+    }
+    if (!this.validateForm()) return;
 
     this.setData({ saving: true });
 
@@ -308,17 +314,9 @@ parseAddress(addressStr) {
         this.setData({ saving: false });
         if (res.data.code === 0 || res.data.code === 200) {
           const address = res.data.data?.address;
-          if (address?.id && this.getOpenerEventChannel) this.getOpenerEventChannel()?.emit?.('addressSaved', { id: address.id });
           wx.showToast({ title: '保存成功！', icon: 'none', duration: 1500 });
-          setTimeout(() => {
-            if (!this._current()) return;
-            const pages = getCurrentPages();
-            if (pages.length > 1) {
-              wx.navigateBack();
-            } else {
-              wx.redirectTo({ url: '/pages/address/list/list' });
-            }
-          }, 1500);
+          this._emitAddressSaved(address?.id);
+          setTimeout(() => this._returnFromAddress(), 1500);
         } else {
           wx.showToast({ title: res.data.message || '保存失败', icon: 'none' });
         }
@@ -329,6 +327,21 @@ parseAddress(addressStr) {
         wx.showToast({ title: '网络错误', icon: 'none' });
       }
     });
+  },
+
+  _emitAddressSaved(id) {
+    if (id) this.getOpenerEventChannel?.()?.emit?.('addressSaved', { id });
+  },
+
+  _finishAddressSave(id) {
+    this._emitAddressSaved(id);
+    this._returnFromAddress();
+  },
+
+  _returnFromAddress() {
+    if (!this._current()) return;
+    if (getCurrentPages().length > 1) wx.navigateBack();
+    else wx.redirectTo({ url: '/pages/address/list/list' });
   },
 
   // 表单验证

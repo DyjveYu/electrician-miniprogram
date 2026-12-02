@@ -88,15 +88,20 @@
       <text class="fee-hint" wx:if="{{projElectricianFee}}">每位电工应得 <text class="display-money">¥{{projElectricianFee}}</text></text>
     </view>
   </block>
-  <!-- 服务地址（非定向时展示） -->
   <view class="form-section" wx:if="{{!isDirected}}">
-    <view class="section-title">服务地址</view>
-    <text class="fee-hint" wx:if="{{enterpriseCount > 1 && selectedAddress && selectedAddress.district !== enterpriseCertDistrict}}">多人工程请选择与企业认证区县一致的服务地址</text>
-    <view class="form-item" bindtap="openAddressSheet">
+    <view class="section-title">地址与电话</view>
+    <text class="fee-hint" wx:if="{{enterpriseCount > 1 && selectedAddress && selectedAddress.district !== enterpriseCertDistrict && serviceMode === 'on_site'}}">多人工程请选择与企业认证区县一致的服务地址</text>
+    <view class="form-item" bindtap="openAddressEditor" role="button">
       <view class="value">
-        <text wx:if="{{selectedAddressStr}}">{{selectedAddressStr}}</text>
-        <text wx:else class="placeholder">点击选择地址</text>
+        <text wx:if="{{loadingAddresses}}" class="placeholder">正在加载地址…</text>
+        <text wx:elif="{{addressError}}" class="placeholder">{{addressError}}</text>
+        <block wx:elif="{{selectedAddress}}">
+          <view>{{selectedAddressStr}}</view>
+          <text wx:if="{{contactPhone}}" class="display-phone">{{contactPhone}}</text>
+        </block>
+        <text wx:else class="placeholder">添加服务地址</text>
       </view>
+      <view class="nav-chevron" aria-hidden="true"></view>
     </view>
   </view>
 
@@ -106,35 +111,6 @@
       {{submitting ? '正在创建订单' : '立即生成订单'}}
     </button>
   </view>
-
-  <!-- 地址选择弹层 -->
-  <view wx:if="{{showAddressSheet}}" class="sheet-mask" bindtap="closeAddressSheet"></view>
-  <view wx:if="{{showAddressSheet}}" class="action-sheet" catchtouchmove="true">
-    <view class="sheet-header">
-      <view class="sheet-header-spacer"></view>
-      <text class="sheet-header-title">选择服务地址</text>
-      <view class="close-icon" bindtap="closeAddressSheet">×</view>
-    </view>
-    <scroll-view scroll-y="true" class="sheet-body">
-      <view class="address-card {{item.isDefault ? 'address-card-default' : ''}}" wx:for="{{addresses}}" wx:key="id">
-        <view class="address-card-main" bindtap="selectAddress" data-address="{{item}}">
-          <view class="addr-title-row">
-            <text class="addr-name">{{item.contactName}}</text>
-            <text class="addr-phone display-phone">{{item.contactPhone}}</text>
-          </view>
-          <view class="addr-detail">{{item.province}}{{item.city}}{{item.district}}{{item.detail}}</view>
-        </view>
-        <view class="addr-edit-btn" data-id="{{item.id}}" bindtap="editAddress">
-          <text class="edit-icon">✎</text>
-        </view>
-      </view>
-      <view class="empty-tip" wx:if="{{!loadingAddresses && !addressError && addresses.length === 0}}">暂无地址，请新增</view>
-    </scroll-view>
-    <view class="sheet-footer" wx:if="{{!loadingAddresses && !addressError && addresses.length === 0}}">
-      <button class="footer-btn-add" bindtap="addAddress">添加服务地址</button>
-    </view>
-  </view>
-
 
   <view wx:if="{{showProjectDates}}" class="project-date-mask" bindtap="cancelProjectDates" catchtouchmove="noop">
     <view class="project-date-dialog" catchtap="noop">

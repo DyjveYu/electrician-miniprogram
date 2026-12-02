@@ -9,8 +9,7 @@ function create(role = 'user') {
   page.onLoad(); page.onShow();
   return { h, page };
 }
-function addressResponses(h, list, address) {
-  h.respond(h.calls.request.findIndex(r => r.url.includes('/addresses?page=')), { addresses: list, pagination: { total: list.length, pages: 1 } });
+function addressResponses(h, address) {
   h.respond(h.calls.request.findIndex(r => r.url.endsWith('/addresses/default')), { address });
 }
 
@@ -58,7 +57,7 @@ for (const hasAddress of [false, true]) test(`R1/R3串联：下单登录进入�
   await login.onAgree(); h.timers.slice().forEach(fn => fn());
   assert.equal(h.calls.relaunch.at(-1).url, '/pages/order/create/create');
   const createPage = h.page('pages/order/create/create.js'); createPage.onLoad(); createPage.onShow();
-  addressResponses(h, hasAddress ? [raw()] : [], hasAddress ? raw() : null); await flush();
+  addressResponses(h, hasAddress ? raw() : null); await flush();
   assert.equal(h.calls.relaunch.some(call => call.url === '/pages/index/index'), false);
   if (hasAddress) {
     assert.equal(createPage.data.selectedAddress.id, 2);
@@ -71,51 +70,59 @@ for (const hasAddress of [false, true]) test(`R1/R3串联：下单登录进入�
   assert.equal(h.calls.request.some(call => call.method === 'POST' && call.url.endsWith('/orders')), false);
 });
 
-test('默认地址带入；用户主动选择不被迟到默认覆盖', async () => {
+test('已有当前地址自动回填地址和电话，点击直达编辑', async () => {
   const { h, page } = create();
-  page._applyAddress(page._mapAddress(raw(3)));
-  addressResponses(h, [raw()], raw()); await flush();
-  assert.equal(page.data.selectedAddress.id, 3);
-  const next = create(); addressResponses(next.h, [raw()], raw()); await flush();
-  assert.equal(next.page.data.selectedAddress.id, 2);
-  assert.equal(next.page.data.projectAddressDetail, '测试街1号');
-});
-
-test('已有地址但无默认只提示选择，不选第一条或恢复历史订单', async () => {
-  const { h, page } = create(); addressResponses(h, [raw()], null); await flush();
-  assert.equal(page.data.selectedAddress, null); assert.equal(page.data.showAddressSheet, true);
+  addressResponses(h, raw());
+  await flush();
+  assert.equal(page.data.selectedAddress.id, 2);
+  assert.equal(page.data.projectAddressDetail, '测试街1号');
+  assert.equal(page.data.contactPhone, '13900000111');
+  assert.equal(h.calls.request.filter(r => r.url.includes('/addresses')).length, 1);
   assert.equal(h.calls.navigate.length, 0);
+  page.openAddressEditor();
+  page.openAddressEditor();
+  assert.equal(h.calls.navigate.length, 1);
+  assert.match(h.calls.navigate[0].url, /from=order-create&id=2$/);
 });
 
-test('企业空地址只引导添加一次，取消返回不重复弹出；拒绝权限仍可手动添加', async () => {
-  const { h, page } = create('enterprise'); h.wx.getSetting = o => o.success({ authSetting: {} }); h.wx.authorize = o => o.fail();
-  addressResponses(h, [], null); await flush();
+test('企业无地址直达新增，取消后可手动重试', async () => {
+  const { h, page } = create('enterprise');
+  addressResponses(h, null);
+  await flush();
   assert.equal(h.calls.navigate.length, 1);
-  assert.match(h.calls.navigate[0].url, /from=order-create/);
-  const start = h.calls.request.length; page.onShow();
-  h.respond(start, { addresses: [], pagination: { total: 0, pages: 0 } }); h.respond(start + 1, { address: null }); await flush();
+  assert.match(h.calls.navigate[0].url, /from=order-create$/);
+  page.onShow();
+  h.respond(h.calls.request.length - 1, { address: null });
+  await flush();
   assert.equal(h.calls.navigate.length, 1);
+  page.openAddressEditor();
+  h.respond(h.calls.request.length - 1, { address: null });
+  await flush();
+  assert.equal(h.calls.navigate.length, 2);
 });
 
 test('地址读取失败不能当作空地址；换账号后迟到响应无效', async () => {
   const { h, page } = create();
-  const request = h.calls.request.find(r => r.url.includes('/addresses?page=')); request.fail(); await flush();
+  const request = h.calls.request.find(r => r.url.endsWith('/addresses/default')); request.fail(); await flush();
   assert.equal(h.calls.navigate.length, 0); assert.match(page.data.addressError, /失败/);
+  page.openAddressEditor(); h.respond(h.calls.request.length - 1, { address: raw() }); await flush();
+  assert.match(h.calls.navigate.at(-1).url, /&id=2$/);
   const next = create(); next.h.app.globalData.userInfo.id = 99;
-  addressResponses(next.h, [raw()], raw()); await flush(); assert.equal(next.page.data.selectedAddress, null);
+  addressResponses(next.h, raw()); await flush(); assert.equal(next.page.data.selectedAddress, null);
 });
 
 test('工程切换不接受越区默认，保存地址通过ID重读后带入', async () => {
-  const { h, page } = create('enterprise'); addressResponses(h, [raw()], raw()); await flush();
+  const { h, page } = create('enterprise'); addressResponses(h, raw()); await flush();
   page.setData({ enterpriseCertDistrict: '另一区' }); page.switchOrderMode({ currentTarget: { dataset: { mode: 'project' } } });
   assert.equal(page.data.selectedAddress.id, 2); assert.equal(page._addressUsable(page.data.selectedAddress), false); assert.equal(page.data.canSubmit, false);
-  page.addAddress(); h.calls.navigate.at(-1).events.addressSaved({ id: 9 });
+  page.openAddressEditor(); h.calls.navigate.at(-1).events.addressSaved({ id: 9 });
+  assert.match(h.calls.request.at(-1).url, /addresses\/default$/);
   h.respond(h.calls.request.length - 1, { address: raw(9, '另一区') }); await flush();
   assert.equal(page.data.selectedAddress.id, 9); assert.equal(page.data.projectRegion[2], '另一区');
 });
 
-test('默认地址被删后清除选择，网络结果未知时禁止再次提交', async () => {
-  const { h, page } = create(); addressResponses(h, [raw()], raw()); await flush();
+test('未读到当前地址时清除选择，网络结果未知时禁止再次提交', async () => {
+  const { h, page } = create(); addressResponses(h, raw()); await flush();
   page.onShow(); h.respond(h.calls.request.length - 1, {}, 404); await flush();
   assert.equal(page.data.selectedAddress, null);
   page.setData({ submissionUncertain: true }); assert.equal(page.validateForm(), false);
@@ -168,7 +175,7 @@ test('测试支付确认成功才显示成功；换账号后旧确认不跳转',
 });
 
 test('建单按钮重复操作只发一次；网络未知后保留核对入口', async () => {
-  const { h, page } = create(); addressResponses(h, [raw()], raw()); await flush();
+  const { h, page } = create(); addressResponses(h, raw()); await flush();
   page.setData({ selectedServiceTypeId: 1, selectedServiceType: { id: 1, name: '测试服务' }, requiredCertType: 'low_voltage', description: '测试内容', agreePrepayTerms: true, hasOpenedAgreement: true });
   await page.submitOrder(); await page.submitOrder();
   const posts = h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders'));
@@ -188,8 +195,26 @@ test('地址保存成功回传实际ID；取消地图和旧账号保存响应均
   page.saveAddress(); h.app.globalData.userInfo.id = 99; h.respond(1, { address: { id: 44 } }); assert.equal(events.length, 1);
 });
 
+test('下单地址未修改时回传地址 ID，直接返回且无更新请求', () => {
+  const h = harness();
+  h.login('user');
+  h.page('pages/order/create/create.js');
+  const page = h.page('pages/address/edit/edit.js');
+  page.onLoad({ from: 'order-create', id: 2 });
+  h.respond(0, { address: raw() });
+  const events = [];
+  let returned = 0;
+  page.getOpenerEventChannel = () => ({ emit: (...args) => events.push(args) });
+  h.wx.navigateBack = () => { returned++; };
+  page.saveAddress();
+  assert.equal(h.calls.request.length, 1);
+  assert.equal(events[0][0], 'addressSaved');
+  assert.equal(Number(events[0][1].id), 2);
+  assert.equal(returned, 1);
+});
+
 test('重新显示旧账号创建页时清空地址并退出，避免展示残留', async () => {
-  const { h, page } = create(); addressResponses(h, [raw()], raw()); await flush();
+  const { h, page } = create(); addressResponses(h, raw()); await flush();
   h.app.globalData.userInfo.id = 99; page.onShow(); assert.equal(page.data.selectedAddress, null); assert.equal(page.data.canSubmit, false);
   assert.equal(h.calls.relaunch.at(-1).url, '/pages/index/index');
 });

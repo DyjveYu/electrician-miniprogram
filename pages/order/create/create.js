@@ -47,12 +47,9 @@ require('../../../utils/visitCapture').register(Page, {
     siteImageLimit: SITE_IMAGE_LIMIT,
     contactName: '',
     contactPhone: '',
-    showAddressSheet: false,
     loadingAddresses: false,
     addressError: '',
-    addressNextPage: 0,
     submissionUncertain: false,
-    addresses: [],
     selectedAddress: null,
     selectedAddressStr: '',
     latitude: '',
@@ -100,7 +97,6 @@ require('../../../utils/visitCapture').register(Page, {
     this._referrerId = /^\d+$/.test(String(options.referrerId || '')) ? Number(options.referrerId) : null;
     this._account = orderEntry.key(app);
     this._addressGeneration = 0;
-    this._selectionVersion = 0;
     this.setCreateNavigation(options, app);
     if (!app.globalData.token || !app.globalData.userInfo?.phone) {
       this._needsPhoneLogin = true;
@@ -135,6 +131,7 @@ require('../../../utils/visitCapture').register(Page, {
 
   onShow() {
     this._visible = true;
+    this._openingAddress = false;
     if (this._needsPhoneLogin) return;
     const app = getApp();
     if (app.checkFrozenAndRedirect()) return;
@@ -148,8 +145,7 @@ require('../../../utils/visitCapture').register(Page, {
       this._certNeedsRefresh = false;
       this.loadEnterpriseCert();
     }
-    if (this.data.selectedAddress?.id) this.refreshSelectedAddress(this.data.selectedAddress.id);
-    else this.loadAddresses({ initial: true });
+    if (!this.data.isDirected) this.loadCurrentAddress();
   },
 
   onHide() {
@@ -415,21 +411,16 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   _addressUsable(address) {
-    return !!address?.id && [address.province, address.city, address.district, address.detail].every(v => typeof v === 'string' && v.trim()) &&
+    return !this.data.loadingAddresses && !!address?.id && [address.province, address.city, address.district, address.detail].every(v => typeof v === 'string' && v.trim()) &&
       (this.data.serviceMode === 'off_site' || this.data.orderMode !== 'project' || (!!this.data.enterpriseCertDistrict && address.district === this.data.enterpriseCertDistrict));
   },
 
   _applyAddress(address) {
     if (!this._current()) return;
-    if (!this._addressUsable(address)) {
-      this.setData({ showAddressSheet: true, addressError: '请选择符合本次订单条件的服务地址' });
-      return;
-    }
-    this._selectionVersion++;
     this.setData({ selectedAddress: address, selectedAddressStr: `${address.province}${address.city}${address.district}${address.detail}`,
       contactName: address.contactName, contactPhone: address.contactPhone, latitude: address.latitude, longitude: address.longitude,
       projectRegion: [address.province, address.city, address.district], projectAddressDetail: address.detail,
-      showAddressSheet: false, addressError: '' });
+      addressError: '' });
     this.updateAddressSubmit();
   },
 
@@ -438,88 +429,60 @@ require('../../../utils/visitCapture').register(Page, {
     else this.updateSubmitEnable();
   },
 
-  openMapChoose() { this.addAddress(); },
-
-  openAddressSheet() {
-    if (!this._current()) return;
-    this.setData({ showAddressSheet: true });
-    this.loadAddresses();
-  },
-
-  closeAddressSheet() { this.setData({ showAddressSheet: false }); },
-
-  async loadAddresses({ initial = false, page = 1 } = {}) {
-    if (!this._current()) return;
+  async loadCurrentAddress({ openEditor = false } = {}) {
+    if (!this._current() || this.data.loadingAddresses) return;
     const generation = ++this._addressGeneration;
-    const selection = this._selectionVersion;
-    this.setData({ loadingAddresses: true, addressError: '' });
+    this.setData({ loadingAddresses: true, addressError: '', canSubmit: false });
     try {
-      const [result, defaults] = await Promise.all([
-        this._requestAddress(`?page=${page}&limit=30`),
-        initial ? this._requestAddress('/default') : Promise.resolve(null)
-      ]);
+      const result = await this._requestAddress('/default');
       if (!this._current() || generation !== this._addressGeneration) return;
-      const list = (result.addresses || []).map(item => this._mapAddress(item));
-      this.setData({ addresses: page === 1 ? list : [...this.data.addresses, ...list], loadingAddresses: false,
-        addressNextPage: result.pagination?.pages > page ? page + 1 : 0 });
-      if (!initial || this._selectionVersion !== selection || this.data.selectedAddress || (this.data.isDirected && this.data.orderMode === 'quick')) return;
-      if (defaults?.address) this._applyAddress(this._mapAddress(defaults.address));
-      else if (list.length === 0 && (!result.pagination || result.pagination.total === 0) && !this._firstAddressPrompted) {
-        this._firstAddressPrompted = true;
-        this._promptFirstAddress();
-      } else this.setData({ showAddressSheet: true });
-    } catch (error) {
-      if (this._current() && generation === this._addressGeneration) this.setData({ loadingAddresses: false, addressError: error.message || '地址加载失败，请重试', showAddressSheet: true });
-    }
-  },
-
-  loadMoreAddresses() {
-    if (!this.data.loadingAddresses && this.data.addressNextPage) this.loadAddresses({ page: this.data.addressNextPage });
-  },
-
-  _promptFirstAddress() {
-    const proceed = () => { if (this._current() && (!this.data.isDirected || this.data.orderMode === 'project')) this.addAddress(); };
-    wx.getSetting({
-      success: result => {
-        if (!this._current()) return;
-        const status = result.authSetting?.['scope.userLocation'];
-        if (status !== undefined) return proceed();
-        wx.authorize({ scope: 'scope.userLocation', success: proceed, fail: proceed });
-      }, fail: proceed
-    });
-  },
-
-  selectAddress(e) { this._applyAddress(e.currentTarget.dataset.address); },
-
-  async refreshSelectedAddress(id) {
-    const selection = this._selectionVersion;
-    try {
-      const result = await this._requestAddress(`/${id}`);
-      if (this._current() && selection === this._selectionVersion) this._applyAddress(this._mapAddress(result.address));
-    } catch (error) {
-      if (!this._current() || selection !== this._selectionVersion) return;
-      if ([403, 404, 409].includes(error.status)) {
-        this.setData({ selectedAddress: null, selectedAddressStr: '', projectRegion: ['', '', ''], projectAddressDetail: '', showAddressSheet: true });
-        this.updateAddressSubmit();
-        if (error.status === 409) return this.loadAddresses();
+      if (!result || !Object.prototype.hasOwnProperty.call(result, 'address')) throw new Error('地址加载失败，请重试');
+      this.setData({ loadingAddresses: false });
+      if (result.address) {
+        const address = this._mapAddress(result.address);
+        this._applyAddress(address);
+        if (openEditor) this._navigateAddress(address.id);
+        return;
       }
-      this.setData({ addressError: error.message || '地址加载失败，请重试' });
+      this._clearCurrentAddress();
+      if (openEditor || !this._firstAddressPrompted) {
+        this._firstAddressPrompted = true;
+        this._navigateAddress();
+      }
+    } catch (error) {
+      if (!this._current() || generation !== this._addressGeneration) return;
+      this._clearCurrentAddress();
+      this.setData({ loadingAddresses: false, addressError: error.message || '地址加载失败，请重试' });
     }
+  },
+
+  _clearCurrentAddress() {
+    this.setData({ selectedAddress: null, selectedAddressStr: '', contactName: '', contactPhone: '',
+      latitude: null, longitude: null, projectRegion: ['', '', ''], projectAddressDetail: '' });
+    this.updateAddressSubmit();
+  },
+
+  openAddressEditor() {
+    if (!this._current() || this.data.loadingAddresses) return;
+    if (this.data.selectedAddress?.id) this._navigateAddress(this.data.selectedAddress.id);
+    else this.loadCurrentAddress({ openEditor: true });
   },
 
   _navigateAddress(id) {
-    if (!this._current()) return;
-    this._selectionVersion++;
-    const account = this._account;
-    wx.navigateTo({ url: `/pages/address/edit/edit?from=order-create${id ? `&id=${id}` : ''}`,
-      events: { addressSaved: result => {
-        if (this._current() && this._account === account && result.id) this.refreshSelectedAddress(result.id);
-      } }
+    if (!this._current() || this._visible === false || this._openingAddress) return;
+    this._openingAddress = true;
+    wx.navigateTo({
+      url: `/pages/address/edit/edit?from=order-create${id ? `&id=${id}` : ''}`,
+      events: { addressSaved: () => {
+        if (this._visible !== false) this.loadCurrentAddress();
+      } },
+      fail: () => {
+        this._openingAddress = false;
+        if (this._current()) this.setData({ addressError: '无法打开地址页面，请重试' });
+      }
     });
   },
 
-  editAddress(e) { this._navigateAddress(e.currentTarget.dataset.id); },
-  addAddress() { this._navigateAddress(); },
   viewOrders() { wx.switchTab({ url: '/pages/order/list/list' }); },
 
   onAgreeChange(e) {

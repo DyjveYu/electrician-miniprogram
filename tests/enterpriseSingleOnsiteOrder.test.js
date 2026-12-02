@@ -8,7 +8,6 @@ async function create(requiredCertType = 'construction') {
   const h = harness(); h.login('enterprise');
   const p = h.page('pages/order/create/create.js'); p.onLoad({ referrerId: '9' }); p.onShow();
   h.respond(0, { certStatus: 'approved', district: '认证区' });
-  h.respond(h.calls.request.findIndex(r => r.url.includes('/addresses?page=')), { addresses: [address], pagination: { total: 1, pages: 1 } });
   h.respond(h.calls.request.findIndex(r => r.url.endsWith('/addresses/default')), { address });
   await flush();
   p.setData({ description: '企业服务内容' });

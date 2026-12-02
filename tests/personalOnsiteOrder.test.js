@@ -10,7 +10,6 @@ const order = extra => ({ id: 10, order_type: 'personal_quick', service_mode: 'o
 async function create(requiredCertType = 'construction') {
   const h = harness(); h.login('user');
   const p = h.page('pages/order/create/create.js'); p.onLoad({ referrerId: '9' }); p.onShow();
-  h.respond(h.calls.request.findIndex(r => r.url.includes('/addresses?page=')), { addresses: [address], pagination: { total: 1, pages: 1 } });
   h.respond(h.calls.request.findIndex(r => r.url.endsWith('/addresses/default')), { address });
   await flush(); p.setData({ description: '测试内容', ...(requiredCertType ? { requiredCertType } : {}) }); p.updateSubmitEnable();
   return { h, p };

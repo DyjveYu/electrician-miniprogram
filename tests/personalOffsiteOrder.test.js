@@ -9,7 +9,6 @@ const order=(extra={})=>({id:10,order_type:'personal_quick',service_mode:'off_si
   offsite_finance:{depositAmount:200,depositPaid:true,refundState:'not_due',feeAmount:300,feeRevision:1,confirmedRevision:1,feePaid:false,electricianAmount:255},...extra});
 async function createForm(){
   const h=harness();h.login('user');const p=h.page('pages/order/create/create.js');p.onLoad({});p.onShow();
-  h.respond(h.calls.request.findIndex(r=>r.url.includes('/addresses?page=')),{addresses:[address],pagination:{total:1,pages:1}});
   h.respond(h.calls.request.findIndex(r=>r.url.endsWith('/addresses/default')),{address});await flush();
   p.setData({description:'技术服务',requiredCertType:'construction'});p.onServiceModeChange({detail:{value:'off_site'}});return{h,p};
 }
@@ -19,7 +18,7 @@ test('offsite requires a selected address and retains address errors',async()=>{
   p.onServiceModeChange({detail:{value:'off_site'}});p.setData({description:'测试加工',requiredCertType:'construction'});p.updateSubmitEnable();
   assert.equal(p.data.canSubmit,false);assert.equal(p.validateForm(),false);
   for(const request of pending)request.fail({errMsg:'request:fail'});await flush();
-  assert.equal(p.data.showAddressSheet,true);assert.ok(p.data.addressError);
+  assert.equal(h.calls.navigate.length, 0); assert.ok(p.data.addressError);
   await p.submitOrder();assert.equal(h.calls.request.some(r=>r.url.endsWith('/orders')),false);
 });
 test('service mode changes preserve selected address and contact snapshot',async()=>{
@@ -31,7 +30,6 @@ test('service mode changes preserve selected address and contact snapshot',async
 });
 test('a personal account without addresses is guided to add one and cannot bypass via offsite mode',async()=>{
   const h=harness();h.login('user');const p=h.page('pages/order/create/create.js');p.onLoad({});p.onShow();
-  h.respond(h.calls.request.findIndex(r=>r.url.includes('/addresses?page=')),{addresses:[],pagination:{total:0,pages:0}});
   h.respond(h.calls.request.findIndex(r=>r.url.endsWith('/addresses/default')),{address:null});await flush();
   assert.equal(h.calls.navigate.length,1);assert.match(h.calls.navigate[0].url,/address\/edit/);
   p.setData({description:'测试加工',requiredCertType:'construction'});p.onServiceModeChange({detail:{value:'off_site'}});assert.equal(p.data.canSubmit,false);
