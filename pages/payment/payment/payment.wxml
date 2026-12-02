@@ -23,7 +23,7 @@
   <!-- 支付金额 -->
   <view class="amount-section">
     <view class="amount-label">{{projectPrepay ? (offsitePayment && order.pricing_mode !== 'fixed_price' ? '工程订单押金' : '工程总费用（含15%平台使用费）') : (enterpriseOnsitePrepay ? '上门费' : '支付金额')}}</view>
-    <view class="amount-value">¥{{payAmount || 0}}</view>
+    <view class="amount-value"><text class="display-money">¥{{payAmount || 0}}</text></view>
   </view>
 
   <!-- 自动拉起提示 -->

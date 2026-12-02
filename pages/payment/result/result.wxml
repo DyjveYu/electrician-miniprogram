@@ -22,7 +22,7 @@
     </view>
     <view class="order-item">
       <text class="label">支付金额：</text>
-      <text class="value amount">¥{{order.amount}}</text>
+      <text class="value amount display-money">¥{{order.amount}}</text>
     </view>
     <view class="order-item">
       <text class="label">服务类型：</text>

@@ -7,7 +7,7 @@
     <view class="title">{{item.orderTypeText}} · {{item.title}}</view>
     <view class="description">{{item.description}}</view>
     <view wx:if="{{item.isNewProject}}">{{item.proj_required_count}}人 · {{item.projectStartDateName}} 至 {{item.projectEndDateName}}</view>
-    <view wx:if="{{item.project_price_estimate}}">整单一口价 ¥{{item.project_price_estimate.total}} · 每人预计 ¥{{item.project_price_estimate.min}}{{item.project_price_estimate.max > item.project_price_estimate.min ? '–' + item.project_price_estimate.max : ''}}</view>
+    <view wx:if="{{item.project_price_estimate}}">整单一口价 <text class="display-money">¥{{item.project_price_estimate.total}}</text> · 每人预计 <text class="display-money">¥{{item.project_price_estimate.min}}{{item.project_price_estimate.max > item.project_price_estimate.min ? '–' + item.project_price_estimate.max : ''}}</text></view>
     <view>所需资质：{{item.requiredCertName}}</view>
   </view>
   <view wx:if="{{loading}}" class="empty">正在读取全国订单…</view>

@@ -13,7 +13,7 @@
       <!-- 订单头部 -->
       <view class="order-header">
         <view class="order-status-title">{{item.statusText}}</view>
-        <view class="detail-link">详情 ›</view>
+        <view class="detail-link">详情<view class="nav-chevron" aria-hidden="true"></view></view>
       </view>
 
       <dispatch-wait wx:if="{{item.dispatch_wait}}" order="{{item}}" />
@@ -42,19 +42,19 @@
         <!-- 企业多日工程：显示工单总费用（同详情页逻辑） -->
         <view class="info-item" wx:if="{{item.order_type === 'enterprise_project' && item.totalAmount && item.status !== 'cancelled' && item.status !== 'closed'}}">
           <text class="info-label">工单总费用:</text>
-          <text class="info-value price">{{item.totalAmount}}元</text>
+          <text class="info-value price display-money">{{item.totalAmount}}元</text>
         </view>
-        <view wx:if="{{item.isFixedPrice}}" class="info-item"><text class="info-label">一口价：</text><text class="info-value">¥{{item.offsiteFeeName}}</text></view>
-        <view wx:elif="{{item.isOffsite}}" class="info-item"><text class="info-label">工费另付：</text><text class="info-value">{{item.offsiteFeeName}}　押金：{{item.offsiteRefundName}}</text></view>
+        <view wx:if="{{item.isFixedPrice}}" class="info-item"><text class="info-label">一口价：</text><text class="info-value display-money">¥{{item.offsiteFeeName}}</text></view>
+        <view wx:elif="{{item.isOffsite}}" class="info-item"><text class="info-label">工费另付：</text><text class="info-value"><text class="display-money" wx:if="{{item.offsiteFeeName !== '待双方确认'}}">{{item.offsiteFeeName}}</text><text wx:else>{{item.offsiteFeeName}}</text>　押金：{{item.offsiteRefundName}}</text></view>
         <!-- 非多日工程：按原逻辑显示预付款/维修款 -->
         <block wx:if="{{!item.isOffsite && item.order_type !== 'enterprise_project'}}">
           <view class="info-item" wx:if="{{item.has_paid_prepay && item.status !== 'cancelled' && item.status !== 'closed'}}">
             <text class="info-label">预付款:</text>
-            <text class="info-value price">{{item.prepay_amount}}元</text>
+            <text class="info-value price display-money">{{item.prepay_amount}}元</text>
           </view>
           <view class="info-item" wx:if="{{item.has_paid_repair}}">
             <text class="info-label">维修款:</text>
-            <text class="info-value price">{{item.final_amount}}元</text>
+            <text class="info-value price display-money">{{item.final_amount}}元</text>
           </view>
         </block>
       </view>

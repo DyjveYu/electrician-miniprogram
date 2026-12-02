@@ -59,11 +59,6 @@
   font-weight: 500;
 }
 
-.arrow {
-  font-size: 28rpx;
-  color: #ccc;
-}
-
 .service-desc {
   font-size: 26rpx;
   color: #666;

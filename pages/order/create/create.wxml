@@ -2,10 +2,10 @@
 <view class="create-navigation order-create-navigation" style="{{navigationTop > 0 ? 'padding-top:' + navigationTop + 'px;' : ''}}">
   <view class="create-navigation-row" style="{{navigationHeight > 0 ? 'height:' + navigationHeight + 'px;' : ''}}">
     <button wx:if="{{fromEnterpriseCertification || showCreateBack || showCreateHome}}" class="create-navigation-action" bindtap="goBack" aria-label="{{showCreateHome && !fromEnterpriseCertification ? '首页' : '返回'}}">
-      <view wx:if="{{userType === 'user'}}" class="personal-create-back" aria-hidden="true"></view>
-      <text wx:elif="{{fromEnterpriseCertification}}" decode="{{true}}">&lt; 返回</text>
+      <view wx:if="{{userType === 'user'}}" class="nav-chevron nav-chevron-back nav-chevron-light" aria-hidden="true"></view>
+      <view wx:elif="{{fromEnterpriseCertification}}" class="create-navigation-return"><view class="nav-chevron nav-chevron-back nav-chevron-light" aria-hidden="true"></view><text>返回</text></view>
       <image wx:elif="{{showCreateHome}}" class="create-navigation-icon" src="/images/tab/home.png" mode="aspectFit" aria-hidden="true" />
-      <image wx:else class="create-navigation-icon create-navigation-back" src="/images/content-ui/arrow-right.svg" mode="aspectFit" aria-hidden="true" />
+      <view wx:else class="nav-chevron nav-chevron-back nav-chevron-light" aria-hidden="true"></view>
     </button>
     <text class="create-navigation-title">{{userType === 'enterprise' ? '创建企业订单' : '创建个人订单'}}</text>
   </view>
@@ -66,9 +66,9 @@
   <view class="form-section">
     <view class="section-title">{{userType === 'enterprise' ? '电工需要' : '所需资质'}} <text wx:if="{{userType !== 'enterprise'}}" class="required">*</text></view>
     <checkbox-group wx:if="{{userType === 'enterprise'}}" class="enterprise-cert-options" bindchange="onEnterpriseCertChange">
-      <label class="cert-radio"><checkbox value="low_voltage" checked="{{enterpriseLowChecked}}" color="#16835c" />低压电工</label>
-      <label class="cert-radio"><checkbox value="high_voltage" checked="{{enterpriseHighChecked}}" color="#16835c" />高压电工</label>
-      <label class="cert-radio"><checkbox value="construction" checked="{{enterpriseConstructionChecked}}" color="#16835c" />建筑电工</label>
+      <label class="cert-radio display-checkbox-label"><checkbox value="low_voltage" checked="{{enterpriseLowChecked}}" color="#16835c" />低压电工</label>
+      <label class="cert-radio display-checkbox-label"><checkbox value="high_voltage" checked="{{enterpriseHighChecked}}" color="#16835c" />高压电工</label>
+      <label class="cert-radio display-checkbox-label"><checkbox value="construction" checked="{{enterpriseConstructionChecked}}" color="#16835c" />建筑电工</label>
     </checkbox-group>
     <radio-group wx:else bindchange="onRequiredCertChange">
       <label class="cert-radio"><radio value="low_voltage" checked="{{requiredCertType === 'low_voltage'}}" color="#09bb07" />低压电工</label>
@@ -84,9 +84,9 @@
     </view>
     <view class="form-section" wx:if="{{enterpriseCount > 1 && serviceMode === 'on_site'}}">
       <view class="section-title">工程总费用 <text class="required">*</text></view>
-      <view class="amount-input-box"><text class="amount-currency">¥</text><input class="amount-input" type="digit" value="{{projTotalAmount}}" bindinput="onProjAmountInput" placeholder="请输入整个工程的总费用" /></view>
+      <view class="amount-input-box"><text class="amount-currency display-money">¥</text><input class="amount-input" type="digit" value="{{projTotalAmount}}" bindinput="onProjAmountInput" placeholder="请输入整个工程的总费用" /></view>
       <text class="fee-hint">含15%平台使用费，整个日期区间只支付一次</text>
-      <text class="fee-hint" wx:if="{{projElectricianFee}}">每位电工应得 ¥{{projElectricianFee}}</text>
+      <text class="fee-hint" wx:if="{{projElectricianFee}}">每位电工应得 <text class="display-money">¥{{projElectricianFee}}</text></text>
     </view>
   </block>
   <!-- 服务地址（非定向时展示） -->
@@ -124,7 +124,7 @@
         <view class="address-card-main" bindtap="selectAddress" data-address="{{item}}">
           <view class="addr-title-row">
             <text class="addr-name">{{item.contactName}}</text>
-            <text class="addr-phone">{{item.contactPhone}}</text>
+            <text class="addr-phone display-phone">{{item.contactPhone}}</text>
           </view>
           <view class="addr-detail">{{item.province}}{{item.city}}{{item.district}}{{item.detail}}</view>
         </view>

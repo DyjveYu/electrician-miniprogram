@@ -178,8 +178,3 @@ page {
   display: block;
   margin-top: 4rpx;
 }
-
-.menu-arrow {
-  font-size: 30rpx;
-  color: #ccc;
-}

@@ -13,9 +13,9 @@
         <view class="service-icon">{{item.icon}}</view>
         <view class="service-info">
           <view class="service-name">{{item.name}}</view>
-          <view class="service-price">{{item.price}}</view>
+          <view class="service-price"><text class="display-money">{{item.price}}</text></view>
         </view>
-        <text class="arrow">></text>
+        <view class="nav-chevron" aria-hidden="true"></view>
       </view>
 
       <view class="service-desc">{{item.desc}}</view>

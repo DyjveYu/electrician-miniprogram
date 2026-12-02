@@ -11,7 +11,7 @@
             <text class="region-text">{{formData.province}} {{formData.city}} {{formData.district}}</text>
           </view>
           <text class="placeholder" wx:else>点击选择位置</text>
-          <text class="arrow">></text>
+          <view class="nav-chevron" aria-hidden="true"></view>
         </view>
       </view>
 

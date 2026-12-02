@@ -1,3 +1,5 @@
+@import "../../styles/visual-consistency.wxss";
+
 @import "../../styles/order-detail-cards.wxss";
 
 .offsite-page { padding-bottom: calc(220rpx + env(safe-area-inset-bottom)); }

@@ -335,12 +335,6 @@
   border: 1rpx solid #b7eb8f;
 }
 
-.arrow {
-  font-family: "SimSun", sans-serif; /* Use font that supports > well or simple arrow icon */
-  color: #ccc;
-  font-weight: bold;
-}
-
 /* 特种作业操作证单选组样式 */
 .cert-type-group {
   display: flex;

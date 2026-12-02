@@ -1,0 +1,41 @@
+/* 订单详情的金额、电话号码与导航样式基准。 */
+.display-money.display-money {
+  color: #f44336;
+}
+
+.display-phone.display-phone {
+  color: #1976d2;
+}
+
+.display-checkbox-label.display-checkbox-label {
+  color: #666666;
+  font-weight: 500;
+}
+
+.nav-chevron {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  color: #222222;
+}
+
+.nav-chevron::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.nav-chevron-back {
+  transform: rotate(180deg);
+}
+
+.nav-chevron-light {
+  color: #ffffff;
+}

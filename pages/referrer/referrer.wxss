@@ -99,11 +99,6 @@
   display: block;
 }
 
-.share-arrow {
-  font-size: 28rpx;
-  color: #ccc;
-}
-
 .rule-item {
   display: flex;
   margin-bottom: 16rpx;

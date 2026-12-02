@@ -5,7 +5,7 @@
       <view class="prepay-agreement-panel">
         <view class="prepay-agreement-card">
           <checkbox-group class="prepay-agreement-row" bindchange="changeAgreement">
-            <label class="prepay-agreement-choice"><checkbox value="agree" checked="{{agreed}}" disabled="{{confirming}}" color="#09874f" />我已阅读并同意</label>
+            <label class="prepay-agreement-choice display-checkbox-label"><checkbox value="agree" checked="{{agreed}}" disabled="{{confirming}}" color="#09874f" />我已阅读并同意</label>
             <text class="prepay-agreement-link" bindtap="read">《订单预约服务预付款协议》</text>
           </checkbox-group>
           <view class="prepay-agreement-hint" bindtap="read">点击阅读《订单预约服务预付款协议》。</view>
@@ -13,13 +13,13 @@
       </view>
       <view class="prepay-payment-row">
         <view wx:if="{{offsite}}" class="prepay-price-options">
-          <view class="prepay-price-option {{mode !== 'fixed_price' ? 'selected' : ''}}">押金：¥{{project ? (projectPrice.deposit || amount) : '200.00'}}</view>
+          <view class="prepay-price-option {{mode !== 'fixed_price' ? 'selected' : ''}}">押金：<text class="display-money">¥{{project ? (projectPrice.deposit || amount) : '200.00'}}</text></view>
           <view wx:if="{{!project || (projectPrice && projectPrice.priceRevision != null)}}" class="prepay-price-option {{mode === 'fixed_price' ? 'selected' : ''}}">
-            <text>一口价：¥</text>
+            <text>一口价：<text class="display-money">¥</text></text>
             <input class="prepay-price-input" type="digit" placeholder="请输入金额" value="{{price}}" bindinput="inputSharedPrice" disabled="{{confirming}}" />
           </view>
         </view>
-        <text wx:else class="prepay-payment-amount">{{project ? '工程总费用' : '上门费'}}：¥{{amount}}</text>
+        <text wx:else class="prepay-payment-amount">{{project ? '工程总费用' : '上门费'}}：<text class="display-money">¥{{amount}}</text></text>
         <button class="primary prepay-payment-button" bindtap="confirm" disabled="{{!agreed || confirming}}">{{confirming ? '正在前往支付' : '去支付'}}</button>
       </view>
       <view class="prepay-payment-options">
@@ -31,20 +31,20 @@
     <block wx:elif="{{!reading}}">
       <view class="heading">{{offsite ? '订单预约服务不上门费预付款' : (project ? '工程总费用预付款' : '订单预约服务上门费预付款')}}</view>
       <radio-group wx:if="{{offsite && (!project || (projectPrice && projectPrice.priceRevision != null))}}" class="hint" bindchange="chooseMode">
-        <label><radio value="fixed_deposit" checked="{{mode !== 'fixed_price'}}" disabled="{{confirming}}" color="#16835c"/>押金{{project ? projectPrice.deposit : 200}}元</label>
+        <label><radio value="fixed_deposit" checked="{{mode !== 'fixed_price'}}" disabled="{{confirming}}" color="#16835c"/>押金<text class="display-money">{{project ? projectPrice.deposit : 200}}元</text></label>
         <label><radio value="fixed_price" checked="{{mode === 'fixed_price'}}" disabled="{{confirming}}" color="#16835c"/>一口价</label>
       </radio-group>
       <block wx:if="{{offsite && mode === 'fixed_price'}}">
         <text class="hint">总工费含15%平台费，下单时一次付清</text>
         <input class="amount" type="digit" placeholder="输入一口价（元）" value="{{price}}" bindinput="inputPrice" disabled="{{confirming}}" />
       </block>
-      <view wx:elif="{{offsite && !project}}" class="hint">订单押金200元；工费另付，工费支付成功后押金全额原路退回。</view>
+      <view wx:elif="{{offsite && !project}}" class="hint">订单押金<text class="display-money">200元</text>；工费另付，工费支付成功后押金全额原路退回。</view>
       <view wx:if="{{project && !offsite}}" class="hint">本次支付工程总费用（含15%平台使用费）</view>
-      <view wx:if="{{project && offsite && mode !== 'fixed_price'}}" class="hint">{{(projectPrice.deposit || amount) / 200}}人 × 200元，工费另付，押金原路全退</view>
-      <view wx:if="{{!offsite || mode !== 'fixed_price'}}" class="amount">{{enterpriseOnsite ? '上门费 ' : ''}}¥{{offsite ? (project ? (projectPrice.deposit || amount) : '200.00') : amount}}</view>
+      <view wx:if="{{project && offsite && mode !== 'fixed_price'}}" class="hint">{{(projectPrice.deposit || amount) / 200}}人 × <text class="display-money">200元</text>，工费另付，押金原路全退</view>
+      <view wx:if="{{!offsite || mode !== 'fixed_price'}}" class="amount">{{enterpriseOnsite ? '上门费 ' : ''}}<text class="display-money">¥{{offsite ? (project ? (projectPrice.deposit || amount) : '200.00') : amount}}</text></view>
       <view class="agreement-link" bindtap="read">阅读《订单预约服务预付款协议》</view>
       <checkbox-group bindchange="changeAgreement">
-        <label class="agreement-choice"><checkbox value="agree" checked="{{agreed}}" color="#16835c" />我已阅读并同意《订单预约服务预付款协议》</label>
+        <label class="agreement-choice display-checkbox-label"><checkbox value="agree" checked="{{agreed}}" color="#16835c" />我已阅读并同意《订单预约服务预付款协议》</label>
       </checkbox-group>
       <view wx:if="{{!opened && !enterpriseOnsite}}" class="hint">请先打开阅读协议，再主动勾选同意</view>
       <order-subscription wx:if="{{!project && orderId > 0}}" order-id="{{orderId}}" />

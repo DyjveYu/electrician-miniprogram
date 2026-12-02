@@ -81,12 +81,6 @@
   display: block;
 }
 
-.service-arrow {
-  font-size: 32rpx;
-  color: white;
-  opacity: 0.8;
-}
-
 /* 电工角色界面 */
 .electrician-content {
   padding: 0 30rpx;

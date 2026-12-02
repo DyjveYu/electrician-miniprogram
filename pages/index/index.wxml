@@ -12,7 +12,7 @@
         <text class="service-title">立即下单</text>
         <text class="service-desc">持证电工为您服务</text>
       </view>
-      <view class="service-arrow">></view>
+      <view class="nav-chevron nav-chevron-light" aria-hidden="true"></view>
     </view>
 
     <!-- 服务范围说明 -->
@@ -46,7 +46,7 @@
             </view>
           </view>
           <view class="electrician-order-action">
-            <view wx:if="{{item.cardFee}}" class="electrician-order-fee">{{item.cardFeeLabel}} <text>¥{{item.cardFee}}</text></view>
+            <view wx:if="{{item.cardFee}}" class="electrician-order-fee">{{item.cardFeeLabel}} <text><text class="display-money">¥{{item.cardFee}}</text></text></view>
             <button class="electrician-take-order" data-id="{{item.id}}" bindtap="takeOrder">接单</button>
           </view>
         </view>

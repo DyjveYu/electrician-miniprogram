@@ -6,7 +6,7 @@
   <view class="deposit-card">
     <view class="deposit-header">
       <text class="deposit-title">电工押金</text>
-      <text class="deposit-amount">¥{{configuredAmount}}</text>
+      <text class="deposit-amount display-money">¥{{configuredAmount}}</text>
     </view>
     <view class="deposit-status">
       <view class="status-badge {{depositInfo.status}}">
@@ -19,7 +19,7 @@
   <view class="info-card">
     <view class="info-title">押金说明</view>
     <view class="info-content">
-      <text class="info-item">• 电工需缴纳{{configuredAmount}}元押金才能接单</text>
+      <text class="info-item">• 电工需缴纳<text class="display-money">{{configuredAmount}}元</text>押金才能接单</text>
       <text class="info-item">{{isTestPayment ? '• 模拟押金可申请模拟退回，由管理员审核，不发生真实资金退款' : '• 押金在电工无未结订单、无违约行为时，可申请全额无息退还，审核通过后1~3个工作日原路退回'}}</text>
       <text class="info-item">• 退回押金后将被移除接单资格</text>
       <text class="info-item">• 注销账户前需先退回押金</text>

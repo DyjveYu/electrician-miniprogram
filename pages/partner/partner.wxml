@@ -39,11 +39,11 @@
             <text class="stat-label">当月接单数</text>
           </view>
           <view class="stat-card">
-            <text class="stat-num">¥{{current.totalAmount}}</text>
+            <text class="stat-num display-money">¥{{current.totalAmount}}</text>
             <text class="stat-label">当月总金额</text>
           </view>
           <view class="stat-card highlight">
-            <text class="stat-num">¥{{current.totalCommission}}</text>
+            <text class="stat-num display-money">¥{{current.totalCommission}}</text>
             <text class="stat-label">当月提成金额</text>
           </view>
         </view>
@@ -60,7 +60,7 @@
           <text class="elec-district">{{item.district}}</text>
         </view>
         <view class="elec-detail">
-          <text class="elec-phone">{{item.phone}}</text>
+          <text class="elec-phone display-phone">{{item.phone}}</text>
           <text class="elec-wn">工号 {{workNumber.display(item.workNo)}}</text>
         </view>
       </view>

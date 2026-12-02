@@ -27,7 +27,7 @@
         <view class="message-time">{{formatTime(item.created_at)}}</view>
       </view>
       <view class="message-arrow">
-        <text class="iconfont icon-arrow-right"></text>
+        <view class="nav-chevron" aria-hidden="true"></view>
       </view>
     </view>
   </view>

@@ -289,11 +289,6 @@
   color: #ff9800;
 }
 
-.menu-arrow {
-  font-size: 28rpx;
-  color: #ccc;
-}
-
 /* 退出登录 */
 .logout-section {
   margin: 40rpx 20rpx 20rpx;

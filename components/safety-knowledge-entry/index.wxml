@@ -2,6 +2,6 @@
   <view class="content-entry" bindtap="openKnowledge" role="button" aria-label="{{compact ? '着安用电安全' : '着安用电安全小知识'}}">
     <view class="entry-icon"><image src="/images/content-ui/bulb.svg" mode="aspectFit" aria-hidden="true" /></view>
     <text class="entry-copy">{{compact ? '着安用电安全' : '着安用电安全小知识'}}</text>
-    <text class="entry-arrow" aria-hidden="true">›</text>
+    <view class="nav-chevron" aria-hidden="true"></view>
   </view>
 </view>

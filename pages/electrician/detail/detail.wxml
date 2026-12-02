@@ -14,7 +14,7 @@
 
         <view class="electrician-info">
           <view class="electrician-name">{{electrician.name}}</view>
-          <view class="electrician-phone">{{electrician.phone}}</view>
+          <view class="electrician-phone display-phone">{{electrician.phone}}</view>
           <view class="electrician-rating" wx:if="{{electrician.rating}}">
             <text class="rating-text">评分：{{electrician.rating}}分</text>
           </view>

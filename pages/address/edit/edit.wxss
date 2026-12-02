@@ -66,11 +66,6 @@
   color: #999;
 }
 
-.arrow {
-  font-size: 28rpx;
-  color: #ccc;
-}
-
 /* 开关项 */
 .switch-item {
   justify-content: space-between;

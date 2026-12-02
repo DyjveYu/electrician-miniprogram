@@ -1,3 +1,5 @@
+@import "../../styles/visual-consistency.wxss";
+
 @import "../../styles/order-detail-cards.wxss";
 .card { margin: 0 0 20rpx; padding: 28rpx; background: white; border-radius: 18rpx; line-height: 1.7; }
 .head { font-size: 32rpx; font-weight: 600; }
