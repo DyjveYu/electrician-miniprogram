@@ -14,6 +14,11 @@ async function create(requiredCertType = 'construction') {
   await flush(); p.setData({ description: '测试内容', ...(requiredCertType ? { requiredCertType } : {}) }); p.updateSubmitEnable();
   return { h, p };
 }
+async function openOnsitePrepay(h, p) {
+  await p.submitOrder();
+  const quote = h.calls.request.findIndex(r => r.url.endsWith('/orders/onsite-prepay-quote'));
+  if (quote !== -1) h.respond(quote, { prepay_amount: '28.50' });
+}
 function payment(extra = {}, options = {}) {
   const h = harness(); h.login('user');
   h.app.globalData.paymentMethod = 'test';
@@ -38,7 +43,7 @@ test('personal generation defaults to all three qualifications and still validat
   await p.submitOrder(); assert.equal(h.calls.request.filter(r => r.url.endsWith('/orders')).length, 0);
   assert.match(h.calls.toast.at(-1).title, /至少选择一项/);
   p.onRequiredCertChange({ detail: { value: ['construction', 'low_voltage'] } });
-  await p.submitOrder();
+  await openOnsitePrepay(h, p); await p.deferPersonalPrepay();
   assert.equal(h.calls.request.find(r => r.url.endsWith('/orders')).data.required_cert_type, 'low_voltage,construction');
 });
 
@@ -48,43 +53,50 @@ test('M6.1 personal offsite retains the draft and can return to onsite', async (
   p.onServiceModeChange({ detail: { value: 'on_site' } }); assert.equal(p.data.canSubmit, true);
 });
 
-test('generation saves independent fields and shows the saved amount without payment navigation', async () => {
-  const { h, p } = await create(); await p.submitOrder(); await p.submitOrder();
+test('prepay preview defers creation; later saves the order without payment navigation', async () => {
+  const { h, p } = await create(); await openOnsitePrepay(h, p);
+  assert.equal(h.calls.request.filter(r => r.method === 'POST').length, 0);
+  assert.equal(p.data.createdPrepayAmount, '28.50');
+  p.goBack();
+  p.closePersonalPrepay();
+  assert.equal(h.calls.redirect.length, 0);
+  await p.deferPersonalPrepay(); await p.deferPersonalPrepay();
   const posts = h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders'));
   assert.equal(posts.length, 1); assert.equal(posts[0].data.service_mode, 'on_site'); assert.equal(posts[0].data.required_cert_type, 'construction');
   assert.equal(posts[0].data.electricity_type, 'residential'); assert.equal(posts[0].data.referrerId, 9); assert.equal(posts[0].data.isDirected, false);
   posts[0].success({ statusCode: 200, data: { code: 200, data: { id: 10, prepay_amount: '28.50' } } });
   assert.equal(p.data.showPrepay, true); assert.equal(p.data.createdPrepayAmount, '28.50'); assert.equal(h.calls.navigate.length, 0);
   await p.submitOrder(); assert.equal(h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders')).length, 1);
-  p.closePersonalPrepay(); assert.equal(h.calls.redirect.at(-1).url, '/pages/order/detail/detail?id=10');
+  assert.equal(h.calls.redirect.at(-1).url, '/pages/order/detail/detail?id=10');
 });
 
 test('unknown creation result and malformed successful response cannot silently create another order', async () => {
   for (const malformed of [false, true]) {
-    const { h, p } = await create(); await p.submitOrder(); const post = h.calls.request.find(r => r.url.endsWith('/orders'));
+    const { h, p } = await create(); await openOnsitePrepay(h, p); await p.deferPersonalPrepay(); const post = h.calls.request.find(r => r.url.endsWith('/orders'));
     if (malformed) post.success({ data: { code: 200, data: {} } }); else post.fail({});
-    assert.equal(p.data.submissionUncertain, true); await p.submitOrder();
+    assert.equal(p.data.submissionUncertain, true); await p.deferPersonalPrepay();
     assert.equal(h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders')).length, 1);
   }
 });
 
 test('server failure after a possible commit is treated as unknown instead of safe to recreate', async () => {
-  const { h, p } = await create(); await p.submitOrder();
+  const { h, p } = await create(); await openOnsitePrepay(h, p); await p.deferPersonalPrepay();
   h.calls.request.find(r => r.url.endsWith('/orders')).success({ statusCode: 500, data: { code: 500, message: 'write result unknown' } });
-  assert.equal(p.data.submissionUncertain, true); await p.submitOrder();
+  assert.equal(p.data.submissionUncertain, true); await p.deferPersonalPrepay();
   assert.equal(h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders')).length, 1);
 });
 
 test('image upload failure and hidden page after upload cannot issue a creation request', async () => {
   const { h, p } = await create(); p.setData({ images: ['local-file'] });
-  p.uploadImage = async () => { throw new Error('upload failed'); }; await p.submitOrder();
+  await openOnsitePrepay(h, p);
+  p.uploadImage = async () => { throw new Error('upload failed'); }; await p.deferPersonalPrepay();
   assert.equal(p.data.submitting, false); assert.equal(h.calls.request.some(r => r.method === 'POST'), false);
-  let resume; p.uploadImage = () => new Promise(resolve => { resume = resolve; }); const pending = p.submitOrder();
+  let resume; p.uploadImage = () => new Promise(resolve => { resume = resolve; }); const pending = p.deferPersonalPrepay();
   p.onHide(); resume('uploaded'); await pending; assert.equal(h.calls.request.some(r => r.method === 'POST'), false);
 });
 
 test('hidden or changed session cannot turn a delayed creation into payment navigation', async () => {
-  const { h, p } = await create(); await p.submitOrder(); p.onHide();
+  const { h, p } = await create(); await openOnsitePrepay(h, p); await p.confirmPersonalPrepay(); p.onHide();
   h.calls.request.find(r => r.url.endsWith('/orders')).success({ data: { code: 200, data: { id: 10, prepay_amount: 28.5 } } });
   assert.equal(p.data.showPrepay, false); p.confirmPersonalPrepay(); assert.equal(h.calls.redirect.length, 0);
   p.onShow(); assert.equal(p.data.showPrepay, true); h.app.globalData.userInfo.id = 33;
@@ -223,4 +235,54 @@ test('new and historical display fields never infer qualification from electrici
   const h = harness(); const model = h.load('utils/personalOrder.js');
   assert.equal(model.labels(order()).electricityTypeName, '工商业用电'); assert.equal(model.labels(order()).requiredCertName, '建筑电工');
   assert.equal(model.labels({ electricity_type: 'residential' }).requiredCertName, '未记录');
+});
+
+test('onsite quote retry, changed fee and navigation retry require explicit actions', async () => {
+  const { h, p } = await create();
+  await p.submitOrder();
+  h.calls.request.at(-1).fail({});
+  assert.equal(p.data.createdPrepayAmount, '');
+  await p.deferPersonalPrepay();
+  assert.equal(h.calls.request.some(r => r.method === 'POST'), false);
+
+  p.loadDeferredFee();
+  h.respond(h.calls.request.length - 1, { prepay_amount: '28.50' });
+  await p.deferPersonalPrepay();
+  const original = h.calls.request.at(-1);
+  assert.equal(original.data.expected_prepay_amount, '28.50');
+  original.success({ statusCode: 409, data: { code: 409, data: { reason: 'PREPAY_AMOUNT_CHANGED', prepay_amount: '38.00' } } });
+  assert.equal(p.data.createdPrepayAmount, '38.00');
+  assert.equal(h.calls.redirect.length, 0);
+  assert.equal(h.calls.request.filter(r => r.method === 'POST').length, 1);
+
+  await p.deferPersonalPrepay();
+  assert.equal(h.calls.request.at(-1).data.expected_prepay_amount, '38.00');
+  h.wx.redirectTo = ({ fail }) => fail();
+  h.respond(h.calls.request.length - 1, { id: 10, prepay_amount: '38.00' });
+  assert.equal(p.data.showPrepay, true);
+  h.wx.redirectTo = options => h.calls.redirect.push(options);
+  await p.deferPersonalPrepay();
+  assert.match(h.calls.redirect.at(-1).url, /detail[?]id=10$/);
+  assert.equal(h.calls.request.filter(r => r.method === 'POST').length, 2);
+});
+
+test('deferred prepay component ignores the backdrop and requires agreement only for paying now', async () => {
+  const h = harness();
+  const events = [];
+  const component = {
+    ...h.component('components/order-prepay/index.js'),
+    data: { deferred: true, sharedLayout: true, amount: '28.50' },
+    triggerEvent: name => events.push(name)
+  };
+  component.closeFromBackdrop();
+  await component.confirm();
+  assert.deepEqual(events, []);
+  component.payLater();
+  assert.deepEqual(events, ['later']);
+  component.data.agreed = true;
+  await component.confirm();
+  component.data.submitting = true;
+  component.payLater();
+  await component.confirm();
+  assert.deepEqual(events, ['later', 'confirm']);
 });

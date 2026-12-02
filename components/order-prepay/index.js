@@ -11,6 +11,10 @@ Component({
     projectPrice: { type: Object, value: null },
     enterpriseOnsite: { type: Boolean, value: false },
     sharedLayout: { type: Boolean, value: false },
+    deferred: { type: Boolean, value: false },
+    submitting: { type: Boolean, value: false },
+    feeLoading: { type: Boolean, value: false },
+    uncertain: { type: Boolean, value: false },
     offsite: { type: Boolean, value: false }
   },
   data: { mode: 'fixed_deposit', price: '', paragraphs, opened: false, agreed: false, reading: false, confirming: false },
@@ -32,12 +36,26 @@ Component({
     },
     changeAgreement(e) { this.setData({ agreed: e.detail.value.includes('agree') }); },
     close() { if (!this.data.confirming) this.triggerEvent('close'); },
+    payLater() {
+      if (this.data.deferred && !this.data.submitting && !this.data.uncertain && !this.data.feeLoading && Number(this.data.amount) > 0) {
+        this.triggerEvent('later');
+      }
+    },
+    retryFee() { this.triggerEvent('retryfee'); },
+    checkOrder() { this.triggerEvent('checkorder'); },
     closeFromBackdrop() {
+      if (this.data.deferred) return;
       if (this.data.sharedLayout && !this.data.reading) this.close();
     },
     async confirm() {
       const requiresOpened = !this.data.enterpriseOnsite && !this.data.sharedLayout;
       if ((requiresOpened && !this.data.opened) || !this.data.agreed || this.data.confirming || this.data.reading) return;
+      if (this.data.deferred) {
+        if (!this.data.submitting && !this.data.uncertain && !this.data.feeLoading && Number(this.data.amount) > 0) {
+          this.triggerEvent('confirm');
+        }
+        return;
+      }
       this.setData({ confirming: true });
       const project = this.data.project, contract = this.data.projectPrice;
       const selectable = project && contract?.priceRevision != null;

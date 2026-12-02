@@ -38,14 +38,20 @@ test('enterprise defaults to single onsite without pre-generation agreement, and
   p.setData({ requiredCertType: '' }); p.updateSubmitEnable(); assert.equal(p.data.canSubmit, false);
 });
 
+async function openOnsitePrepay(h, p) {
+  await p.submitOrder();
+  const quote = h.calls.request.findIndex(r => r.url.endsWith('/orders/onsite-prepay-quote'));
+  if (quote !== -1) h.respond(quote, { prepay_amount: '28.50' });
+}
+
 test('enterprise onsite generation sends independent qualification and no electricity type, then shows original saved amount', async () => {
-  const { h, p } = await create(); await p.submitOrder(); await p.submitOrder();
+  const { h, p } = await create(); await openOnsitePrepay(h, p); await p.deferPersonalPrepay(); await p.deferPersonalPrepay();
   const posts = h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders'));
   assert.equal(posts.length, 1); assert.equal(posts[0].data.required_cert_type, 'construction'); assert.equal(posts[0].data.service_mode, 'on_site');
   assert.equal('electricity_type' in posts[0].data, false); assert.equal(posts[0].data.address_id, 2); assert.equal(posts[0].data.isDirected, false);
   posts[0].success({ statusCode: 200, data: { code: 200, data: { id: 10, prepay_amount: 28.5 } } });
   assert.equal(p.data.showPrepay, true); assert.equal(p.data.createdPrepayAmount, '28.50'); assert.equal(h.calls.navigate.length, 0);
-  p.closePersonalPrepay(); assert.equal(h.calls.redirect.at(-1).url, '/pages/order/detail/detail?id=10');
+  assert.equal(h.calls.redirect.at(-1).url, '/pages/order/detail/detail?id=10');
 });
 
 test('enterprise single offsite submits its own address and qualifications', async () => {
@@ -60,19 +66,22 @@ test('enterprise single offsite submits its own address and qualifications', asy
 });
 
 test('enterprise creation server errors are unknown results and do not allow a second order', async () => {
-  const { h, p } = await create(); await p.submitOrder();
+  const { h, p } = await create(); await openOnsitePrepay(h, p); await p.deferPersonalPrepay();
   h.calls.request.find(r => r.method === 'POST' && r.url.endsWith('/orders')).success({ statusCode: 500, data: { code: 500 } });
-  assert.equal(p.data.submissionUncertain, true); await p.submitOrder();
+  assert.equal(p.data.submissionUncertain, true); await p.deferPersonalPrepay();
   assert.equal(h.calls.request.filter(r => r.method === 'POST' && r.url.endsWith('/orders')).length, 1);
 });
 
-test('late profile return after a known creation cannot redirect the stored order away from payment', async () => {
-  const { h, p } = await create(); await p.submitOrder();
+test('late profile return cannot abandon a known order after payment navigation fails', async () => {
+  const { h, p } = await create(); await openOnsitePrepay(h, p); await p.confirmPersonalPrepay();
+  h.wx.redirectTo = options => options.fail();
   h.calls.request.find(r => r.method === 'POST' && r.url.endsWith('/orders')).success({ statusCode: 200, data: { code: 200, data: { id: 10, prepay_amount: 28.5 } } });
   assert.equal(p.handleReturnedProfile({ data: { reason: 'ENTERPRISE_PROFILE_RETURNED', returnReason: '重新提交' } }), false);
   p.onHide(); const count = h.calls.request.length; p.onShow();
   assert.equal(h.calls.request.length, count); assert.equal(p.data.showPrepay, true);
+  h.wx.redirectTo = options => h.calls.redirect.push(options);
   p.confirmPersonalPrepay(); assert.equal(h.calls.redirect.at(-1).url, '/pages/payment/payment/payment?orderId=10');
+  assert.equal(h.calls.request.filter(r => r.method === 'POST').length, 1);
 });
 
 test('missing or returned profile before creation uses the existing certification continuation', async () => {

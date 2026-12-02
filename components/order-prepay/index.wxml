@@ -19,9 +19,14 @@
             <input class="prepay-price-input" type="digit" placeholder="请输入金额" value="{{price}}" bindinput="inputSharedPrice" disabled="{{confirming}}" />
           </view>
         </view>
-        <text wx:else class="prepay-payment-amount">{{project ? '工程总费用' : '上门费'}}：<text class="display-money">¥{{amount}}</text></text>
-        <button class="primary prepay-payment-button" bindtap="confirm" disabled="{{!agreed || confirming}}">{{confirming ? '正在前往支付' : '去支付'}}</button>
+        <text wx:else class="prepay-payment-amount">{{project ? '工程总费用' : '上门费'}}：<text wx:if="{{!deferred || amount}}" class="display-money">¥{{amount}}</text><text wx:else>{{feeLoading ? '加载中…' : '暂未取得金额'}}</text></text>
+        <button class="primary prepay-payment-button" bindtap="confirm" disabled="{{!agreed || confirming || (deferred && (submitting || uncertain || feeLoading || !amount))}}">{{confirming ? '正在前往支付' : '去支付'}}</button>
       </view>
+      <block wx:if="{{deferred}}">
+        <button wx:if="{{uncertain}}" class="deferred-prepay-action" bindtap="checkOrder">查看我的订单</button>
+        <button wx:elif="{{!amount && !feeLoading}}" class="deferred-prepay-action" bindtap="retryFee">重新获取金额</button>
+        <button wx:else class="deferred-prepay-action" bindtap="payLater" disabled="{{submitting || feeLoading || !amount}}">稍后支付</button>
+      </block>
       <view class="prepay-payment-options">
         <view wx:if="{{offsite}}" class="prepay-price-note">{{mode === 'fixed_price' ? '总工费含15%平台费，下单时一次付清。' : '工费另付，工费支付成功后押金全额原路退回。'}}</view>
         <view wx:elif="{{project}}" class="prepay-price-note">本次支付工程总费用（含15%平台使用费）。</view>

@@ -77,3 +77,14 @@ button { margin-top: 24rpx; font-size: 30rpx; border-radius: 18rpx; }
 .prepay-payment-button::after { border: 0; }
 .prepay-payment-button[disabled] { background: #396b53; color: #fff; }
 .prepay-payment-options { padding: 0 36rpx 8rpx; border-top: 12rpx solid #f6f6f6; }
+
+.deferred-prepay-action {
+  margin: 12rpx 0 0;
+  background: transparent;
+  color: #999999;
+  font-size: 14px;
+}
+
+.deferred-prepay-action::after {
+  border: 0;
+}

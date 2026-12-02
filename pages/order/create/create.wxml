@@ -179,4 +179,4 @@
 
 </view>
 
-<order-prepay shared-layout="{{true}}" enterprise-onsite="{{createdEnterpriseOnsite}}" pricing-mode="{{createdPricingMode}}" project-price="{{createdProjectPrice}}" visible="{{showPrepay}}" project="{{createdIsProject}}" order-id="{{createdOrderId}}" offsite="{{createdIsOffsite}}" amount="{{createdPrepayAmount}}" bind:confirm="confirmPersonalPrepay" bind:close="closePersonalPrepay" />
+<order-prepay shared-layout="{{true}}" enterprise-onsite="{{createdEnterpriseOnsite}}" pricing-mode="{{createdPricingMode}}" project-price="{{createdProjectPrice}}" visible="{{showPrepay}}" project="{{createdIsProject}}" order-id="{{createdOrderId}}" offsite="{{createdIsOffsite}}" amount="{{createdPrepayAmount}}" deferred="{{deferredPrepay}}" submitting="{{submitting}}" fee-loading="{{deferredFeeLoading}}" uncertain="{{submissionUncertain}}" bind:confirm="confirmPersonalPrepay" bind:close="closePersonalPrepay" bind:later="deferPersonalPrepay" bind:retryfee="loadDeferredFee" bind:checkorder="viewOrders" />

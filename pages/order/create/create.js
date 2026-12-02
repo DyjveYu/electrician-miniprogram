@@ -50,6 +50,8 @@ require('../../../utils/visitCapture').register(Page, {
     loadingAddresses: false,
     addressError: '',
     submissionUncertain: false,
+    deferredPrepay: false,
+    deferredFeeLoading: false,
     selectedAddress: null,
     selectedAddressStr: '',
     latitude: '',
@@ -181,6 +183,7 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   goBack() {
+    if (this.data.deferredPrepay && this.data.showPrepay) return;
     const home = () => wx.switchTab({ url: '/pages/index/index' });
     if (this.data.fromEnterpriseCertification || getCurrentPages().length <= 1) return home();
     wx.navigateBack({ fail: home });
@@ -484,7 +487,12 @@ require('../../../utils/visitCapture').register(Page, {
     });
   },
 
-  viewOrders() { wx.switchTab({ url: '/pages/order/list/list' }); },
+  viewOrders() {
+    if (this.data.deferredPrepay) wx.disableAlertBeforeUnload?.();
+    wx.switchTab({ url: '/pages/order/list/list', fail: () => {
+      if (this.data.deferredPrepay && this._current()) this.guardDeferredPrepay();
+    } });
+  },
 
   onAgreeChange(e) {
     const values = e.detail.value || [];
@@ -571,7 +579,77 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
 
+  openDeferredPrepay() {
+    const project = this.data.userType === 'enterprise' && this.data.orderMode === 'project';
+    this.setData({ deferredPrepay: true, createdIsProject: project,
+      createdPrepayAmount: project ? Number(this.data.projTotalAmount).toFixed(2) : '',
+      showPrepay: true });
+    this.guardDeferredPrepay();
+    if (!project) this.loadDeferredFee();
+  },
+
+  guardDeferredPrepay() {
+    wx.enableAlertBeforeUnload?.({ message: '请在预付款窗口选择去支付或稍后支付' });
+  },
+
+  loadDeferredFee() {
+    if (!this._current() || !this.data.deferredPrepay || this.data.deferredFeeLoading || this.data.createdIsProject) return;
+    this.setData({ deferredFeeLoading: true });
+    const fail = () => {
+      if (!this._current()) return;
+      this.setData({ deferredFeeLoading: false, createdPrepayAmount: '' });
+      wx.showToast({ title: '上门费读取失败，请重试', icon: 'none' });
+    };
+    const app = getApp();
+    enterpriseSession.request({
+      url: `${app.globalData.baseUrl}/orders/onsite-prepay-quote`,
+      header: { Authorization: `Bearer ${app.globalData.token}` },
+      success: res => {
+        if (!this._current()) return;
+        const amount = Number(res.data?.data?.prepay_amount);
+        if (![0, 200].includes(res.data?.code) || !Number.isFinite(amount) || amount <= 0) return fail();
+        this.setData({ deferredFeeLoading: false, createdPrepayAmount: amount.toFixed(2) });
+      },
+      fail
+    });
+  },
+
+  submitDeferredPrepay(intent) {
+    if (!this._current() || !this._visible || !this.data.showPrepay || this.data.submitting ||
+        this._leavingForPay || this.data.submissionUncertain || this.data.deferredFeeLoading ||
+        !(Number(this.data.createdPrepayAmount) > 0)) return;
+    if (this._createdOrderId) return this.leaveDeferredPrepay(intent);
+    return this.createOrder(intent);
+  },
+
+  leaveDeferredPrepay(intent) {
+    if (!this._current() || !this._visible || this._leavingForPay || !this._createdOrderId) return;
+    this._leavingForPay = true;
+    const pay = intent === 'pay';
+    if (pay) {
+      const choice = this.data.createdEnterpriseOnsite
+        ? { enterpriseOnsite: true, amount: this.data.createdPrepayAmount }
+        : undefined;
+      personalOrder.grant(getApp(), this._createdOrderId, choice);
+    } else personalOrder.clear();
+    wx.disableAlertBeforeUnload?.();
+    const url = pay
+      ? `/pages/payment/payment/payment?orderId=${this._createdOrderId}`
+      : `/pages/order/detail/detail?id=${this._createdOrderId}`;
+    wx.redirectTo({ url, fail: () => {
+      if (!this._current()) return;
+      personalOrder.clear();
+      this._leavingForPay = false;
+      this.setData({ submitting: false });
+      this.guardDeferredPrepay();
+      wx.showToast({ title: '无法打开原订单，请重试', icon: 'none' });
+    } });
+  },
+
+  deferPersonalPrepay() { return this.submitDeferredPrepay('later'); },
+
   confirmPersonalPrepay(e) {
+    if (this.data.deferredPrepay) return this.submitDeferredPrepay('pay');
     if (!this._current() || !this._visible || !this._createdOrderId || this._leavingForPay) return;
     this._leavingForPay = true;
     const choice = this.data.createdEnterpriseOnsite
@@ -584,6 +662,7 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   closePersonalPrepay() {
+    if (this.data.deferredPrepay) return;
     if (!this._current() || !this._createdOrderId) return;
     this.setData({ showPrepay: false });
     wx.redirectTo({ url: `/pages/order/detail/detail?id=${this._createdOrderId}` });
@@ -651,21 +730,32 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   async submitOrder() {
-    if (!this.validateForm() || (this.data.orderMode === 'project' && !this.validateProjectForm())) return;
-    if (this.data.submitting || this._createdOrderId) return;
-    const localImages = this.data.images || [];
-    if (localImages.length > SITE_IMAGE_LIMIT) {
+    if (this.data.showPrepay || this.data.submitting || this._createdOrderId || !this.validateOrderDraft()) return;
+    if (this.data.serviceMode === 'on_site') return this.openDeferredPrepay();
+    return this.createOrder();
+  },
+
+  validateOrderDraft() {
+    if (!this.validateForm() || (this.data.orderMode === 'project' && !this.validateProjectForm())) return false;
+    if ((this.data.images || []).length > SITE_IMAGE_LIMIT) {
       wx.showToast({ title: '最多上传3张现场图片', icon: 'none' });
-      return;
+      return false;
     }
+    return true;
+  },
+
+  async createOrder(intent) {
+    if (this.data.submitting || this._createdOrderId || !this.validateOrderDraft()) return;
+    const localImages = this.data.images || [];
     this.setData({ submitting: true });
     const app = getApp();
 
-    let imageUrls = [];
-    if (localImages.length > 0) {
+    let imageUrls = intent && this._deferredImageUrls || [];
+    if (localImages.length > 0 && imageUrls.length === 0) {
       wx.showLoading({ title: '上传图片中...', mask: true });
       try {
         imageUrls = await Promise.all(localImages.map(p => this.uploadImage(p)));
+        if (intent) this._deferredImageUrls = imageUrls;
         wx.hideLoading();
       } catch (err) {
         wx.hideLoading();
@@ -683,6 +773,7 @@ require('../../../utils/visitCapture').register(Page, {
       service_type_id: this.data.selectedServiceType.id,
       title: this.data.serviceMode === 'off_site' ? '不上门服务 技术服务与加工' : '上门服务 维修维护与安装',
       service_mode: this.data.serviceMode,
+      ...(intent && { expected_prepay_amount: this.data.createdPrepayAmount }),
       ...(this.data.serviceMode === 'off_site' ? { pricing_mode: 'fixed_deposit' } : {}),
       required_cert_type: this.data.requiredCertType,
       description: this.data.description || '',
@@ -718,14 +809,25 @@ require('../../../utils/visitCapture').register(Page, {
             return;
           }
           this.setData({ createdOrderId: orderId, createdIsProject: project, createdEnterpriseOnsite: enterprise && !project && payload.service_mode === 'on_site', createdIsOffsite: payload.service_mode === 'off_site', createdPrepayAmount: amount.toFixed(2), createdProjectPrice: res.data.data?.project_billing || null, createdPricingMode:res.data.data?.pricing_mode || 'fixed_deposit', showPrepay: this._visible !== false, submitting: false, canSubmit: false });
+          if (intent) this.leaveDeferredPrepay(intent);
         } else {
-          if (res.statusCode >= 500 || res.data?.code >= 500) {
+          if (intent && res.data?.data?.reason === 'PREPAY_AMOUNT_CHANGED') {
+            const updated = Number(res.data.data.prepay_amount);
+            const amount = Number.isFinite(updated) && updated > 0 ? updated.toFixed(2) : '';
+            this.setData({ submitting: false, createdPrepayAmount: amount });
+            wx.showToast({ title: '预付款金额已更新，请重新确认', icon: 'none' });
+            return;
+          }
+          const responseCode = Number(res?.data?.code);
+          const knownRejection = (responseCode >= 400 && responseCode < 500) ||
+            (res?.statusCode >= 400 && res?.statusCode < 500);
+          if ((intent && !knownRejection) || res?.statusCode >= 500 || responseCode >= 500) {
             this.setData({ submitting: false, submissionUncertain: true, canSubmit: false });
             wx.showToast({ title: '结果未确认，请先查看我的订单', icon: 'none' });
             return;
           }
           this.setData({ submitting: false });
-          wx.showToast({ title: res.data?.message || '提交失败', icon: 'none' });
+          wx.showToast({ title: res?.data?.message || '提交失败', icon: 'none' });
         }
       },
       fail: (err) => {

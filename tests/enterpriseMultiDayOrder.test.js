@@ -68,23 +68,26 @@ test('an outside-district single address is retained but blocks project creation
 });
 test('project generation uploads shared images, saves original total in modal and never automatically navigates to payment', async () => {
   const { h, p } = await ready(); p.setData({ images: ['local.jpg'] }); p.uploadImage = async () => '/uploads/order/shared.jpg';
-  await p.submitOrder(); await p.submitOrder();
+  await p.submitOrder();
+  assert.equal(p.data.createdPrepayAmount, '1000.00');
+  assert.equal(h.calls.request.some(r => r.method === 'POST'), false);
+  await p.confirmPersonalPrepay(); await p.confirmPersonalPrepay();
   const posts = h.calls.request.filter(r => r.method === 'POST'); assert.equal(posts.length, 1); const post = posts[0];
   assert.match(post.url, /\/miniprogram\/enterprise\/orders\/project$/); assert.equal(post.data.projRequiredCount, 2);
   assert.equal(post.data.projStartDate, '2090-01-01'); assert.equal(post.data.projEndDate, '2090-01-02'); assert.equal(post.data.required_cert_type, 'construction');
   assert.equal('electricity_type' in post.data, false); assert.equal(post.data.images[0], '/uploads/order/shared.jpg');
   post.success({ statusCode: 200, data: { code: 200, data: { id: 10, prepay_amount: 1000 } } });
   assert.equal(p.data.createdIsProject, true); assert.equal(p.data.createdPrepayAmount, '1000.00'); assert.equal(p.data.showPrepay, true); assert.equal(h.calls.navigate.length, 0);
-  count(p, 1); assert.equal(p.data.enterpriseCount, 2); p.confirmPersonalPrepay(); assert.equal(h.calls.redirect.at(-1).url, '/pages/payment/payment/payment?orderId=10');
+  count(p, 1); assert.equal(p.data.enterpriseCount, 2); assert.equal(h.calls.redirect.at(-1).url, '/pages/payment/payment/payment?orderId=10');
 });
 test('project 5xx or malformed creation result cannot be bypassed by changing count', async () => {
   for (const response of [{ statusCode: 500, data: { code: 500 } }, { statusCode: 200, data: { code: 200, data: { id: 10 } } }]) {
-    const { h, p } = await ready(); await p.submitOrder(); h.calls.request.find(r => r.method === 'POST').success(response);
-    assert.equal(p.data.submissionUncertain, true); count(p, 1); await p.submitOrder(); assert.equal(h.calls.request.filter(r => r.method === 'POST').length, 1);
+    const { h, p } = await ready(); await p.submitOrder(); await p.deferPersonalPrepay(); h.calls.request.find(r => r.method === 'POST').success(response);
+    assert.equal(p.data.submissionUncertain, true); count(p, 1); await p.deferPersonalPrepay(); assert.equal(h.calls.request.filter(r => r.method === 'POST').length, 1);
   }
 });
 test('project image upload failures, hidden page and invalid fee never issue create request', async () => {
-  const first = await ready(); first.p.setData({ images: ['bad.jpg'] }); first.p.uploadImage = async () => { throw new Error('upload failed'); }; await first.p.submitOrder();
+  const first = await ready(); first.p.setData({ images: ['bad.jpg'] }); first.p.uploadImage = async () => { throw new Error('upload failed'); }; await first.p.submitOrder(); await first.p.deferPersonalPrepay();
   assert.equal(first.h.calls.request.some(r => r.method === 'POST'), false);
   const second = await ready(); second.p.onHide(); await second.p.submitOrder(); assert.equal(second.h.calls.request.some(r => r.method === 'POST'), false);
   const third = await ready(); for (const value of ['1.001', '0', 'Infinity', '2foo', '10000000000']) { third.p.onProjAmountInput({ detail: { value } }); assert.equal(third.p.data.canSubmit, false); }
@@ -134,7 +137,7 @@ test('enterprise single and project share multi-select options, while personal s
   p.onRequiredCertChange({ detail: { value: [] } }); assert.equal(p.data.canSubmit, false);
   p.onRequiredCertChange({ detail: { value: ['construction', 'low_voltage'] } }); count(p, 100); dates(p); p.onProjAmountInput({ detail: { value: '1000' } });
   assert.equal(p.data.enterpriseCountRange.length, 100); assert.equal(p.data.canSubmit, true);
-  await p.submitOrder(); const post = h.calls.request.find(r => r.method === 'POST');
+  await p.submitOrder(); await p.deferPersonalPrepay(); const post = h.calls.request.find(r => r.method === 'POST');
   assert.equal(post.data.projRequiredCount, 100); assert.equal(post.data.required_cert_type, 'low_voltage,construction');
 });
 
