@@ -7,6 +7,7 @@ const personalOrder = require('../../../utils/personalOrder');
 const plugin = requirePlugin('WechatSI')
 const manager = plugin.getRecordRecognitionManager()
 const SERVICE_TYPES = require('../../../config/service-types')
+const SITE_IMAGE_LIMIT = 3;
 
 function supportsServiceMode({ serviceMode, userType, orderMode, enterpriseCount }) {
   if (serviceMode === 'on_site') return true;
@@ -43,6 +44,7 @@ require('../../../utils/visitCapture').register(Page, {
     selectedServiceType: null,
     description: '',
     images: [],
+    siteImageLimit: SITE_IMAGE_LIMIT,
     contactName: '',
     contactPhone: '',
     showAddressSheet: false,
@@ -364,10 +366,10 @@ require('../../../utils/visitCapture').register(Page, {
   onContactPhoneInput() {},
 
   chooseImage() {
-    const current = Array.isArray(this.data.images) ? this.data.images : [];
-    const remaining = 5 - current.length;
+    if (this.data.submitting || this._createdOrderId) return;
+    const remaining = SITE_IMAGE_LIMIT - this.data.images.length;
     if (remaining <= 0) {
-      wx.showToast({ title: '最多上传5张图片', icon: 'none' });
+      wx.showToast({ title: '最多上传3张现场图片', icon: 'none' });
       return;
     }
     wx.chooseImage({
@@ -375,10 +377,18 @@ require('../../../utils/visitCapture').register(Page, {
       sizeType: ['compressed'],
       sourceType: ['album', 'camera'],
       success: (res) => {
-        const next = [...current, ...(res.tempFilePaths || [])].slice(0, 5);
-        this.setData({ images: next });
+        if (this._unloaded || this.data.submitting || this._createdOrderId) return;
+        const images = [...this.data.images, ...(res.tempFilePaths || [])].slice(0, SITE_IMAGE_LIMIT);
+        this.setData({ images });
       }
     });
+  },
+
+  removeSiteImage(e) {
+    if (this.data.submitting || this._createdOrderId) return;
+    const index = Number(e.currentTarget.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= this.data.images.length) return;
+    this.setData({ images: this.data.images.filter((_, position) => position !== index) });
   },
 
   _current() { return !this._unloaded && !!this._account && this._account === orderEntry.key(getApp()); },
@@ -677,11 +687,15 @@ require('../../../utils/visitCapture').register(Page, {
   async submitOrder() {
     if (!this.validateForm() || (this.data.orderMode === 'project' && !this.validateProjectForm())) return;
     if (this.data.submitting || this._createdOrderId) return;
+    const localImages = this.data.images || [];
+    if (localImages.length > SITE_IMAGE_LIMIT) {
+      wx.showToast({ title: '最多上传3张现场图片', icon: 'none' });
+      return;
+    }
     this.setData({ submitting: true });
     const app = getApp();
 
     let imageUrls = [];
-    const localImages = this.data.images || [];
     if (localImages.length > 0) {
       wx.showLoading({ title: '上传图片中...', mask: true });
       try {

@@ -117,28 +117,64 @@
   height: 6px;
 }
 
+.site-image-hint {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #666666;
+  font-size: 18px;
+  font-weight: 500;
+}
+
 .image-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.site-image-tile {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 168rpx;
+  margin: 0;
+  border-radius: 8rpx;
+  overflow: hidden;
 }
 
 .uploaded-image {
-  width: 120rpx;
-  height: 120rpx;
-  margin: 10rpx;
-  border-radius: 8rpx;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .add-image {
-  width: 160rpx;
-  height: 160rpx;
-  margin: 10rpx;
-  border: 2rpx dashed #ccc;
-  border-radius: 8rpx;
-  text-align: center;
-  line-height: 160rpx;
-  font-size: 60rpx;
-  color: #999;
+  padding: 0;
+  border: 2rpx solid #e5e5e5;
+  background: #f7f7f7;
+  color: #8c8c8c;
+  font-size: 48rpx;
+  font-weight: 400;
+  line-height: 164rpx;
+}
+
+.remove-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 56rpx;
+  height: 56rpx;
+  margin: 0;
+  padding: 0;
+  border-radius: 0 0 0 8rpx;
+  background: rgba(0, 0, 0, .6);
+  color: #fff;
+  font-size: 36rpx;
+  line-height: 56rpx;
+}
+
+.add-image::after,
+.remove-image::after {
+  border: 0;
 }
 
 .form-item {

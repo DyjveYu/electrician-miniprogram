@@ -40,11 +40,13 @@
   <!-- 上传图片 -->
   <view class="form-section">
     <view class="section-title">上传图片（非必填）</view>
+    <text class="site-image-hint">可上传不超过三张现场图片</text>
     <view class="image-list">
-      <block wx:for="{{images}}" wx:key="index">
+      <view class="site-image-tile" wx:for="{{images}}" wx:key="index">
         <image src="{{item}}" class="uploaded-image" mode="aspectFill" />
-      </block>
-      <view class="add-image" bindtap="chooseImage" wx:if="{{images.length < 5}}">+</view>
+        <button class="remove-image" bindtap="removeSiteImage" data-index="{{index}}" disabled="{{submitting || createdOrderId}}" aria-label="删除图片">×</button>
+      </view>
+      <button class="add-image site-image-tile" bindtap="chooseImage" wx:if="{{images.length < siteImageLimit}}" disabled="{{submitting || createdOrderId}}" aria-label="添加现场图片">+</button>
     </view>
   </view>
 
