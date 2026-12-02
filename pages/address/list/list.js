@@ -44,6 +44,7 @@ require('../../../utils/visitCapture').register(Page, {
           const mapped = list.map(item => ({
             id: item.id,
             contactName: item.contact_name || item.contactName || '',
+            contactSalutation: item.contact_salutation,
             contactPhone: item.contact_phone || item.contactPhone || '',
             province: item.province || '',
             city: item.city || '',

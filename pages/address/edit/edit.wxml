@@ -38,6 +38,12 @@
           bindinput="onContactNameInput"
         />
       </view>
+      <view wx:if="{{singleAddress}}" class="form-item">
+        <radio-group class="contact-salutation" bindchange="onContactSalutationChange" aria-label="联系人称谓">
+          <label><radio value="mr" checked="{{formData.contactSalutation === 'mr'}}" color="#16835c" />先生</label>
+          <label><radio value="ms" checked="{{formData.contactSalutation === 'ms'}}" color="#16835c" />女士</label>
+        </radio-group>
+      </view>
 
       <view class="form-item">
         <text class="label">联系电话</text>

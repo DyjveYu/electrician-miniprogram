@@ -11,7 +11,7 @@
     >
       <view class="address-content">
         <view class="address-header">
-          <text class="contact-name">{{item.contactName}}</text>
+          <text class="contact-name">{{item.contactName}}{{singleAddress && item.contactSalutation === 'mr' ? ' 先生' : (singleAddress && item.contactSalutation === 'ms' ? ' 女士' : '')}}</text>
 
           <text class="contact-phone">{{item.city}}</text>
           <text class="contact-phone">{{item.district}}</text>

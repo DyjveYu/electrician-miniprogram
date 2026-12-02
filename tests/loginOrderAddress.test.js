@@ -117,7 +117,8 @@ test('工程切换不接受越区默认，保存地址通过ID重读后带入', 
   assert.equal(page.data.selectedAddress.id, 2); assert.equal(page._addressUsable(page.data.selectedAddress), false); assert.equal(page.data.canSubmit, false);
   page.openAddressEditor(); h.calls.navigate.at(-1).events.addressSaved({ id: 9 });
   assert.match(h.calls.request.at(-1).url, /addresses\/default$/);
-  h.respond(h.calls.request.length - 1, { address: raw(9, '另一区') }); await flush();
+  h.respond(h.calls.request.length - 1, { address: { ...raw(9, '另一区'), contact_salutation: 'ms' } }); await flush();
+  assert.equal(page.data.selectedAddress.contactSalutation, 'ms');
   assert.equal(page.data.selectedAddress.id, 9); assert.equal(page.data.projectRegion[2], '另一区');
 });
 
@@ -201,7 +202,7 @@ test('下单地址未修改时回传地址 ID，直接返回且无更新请求',
   h.page('pages/order/create/create.js');
   const page = h.page('pages/address/edit/edit.js');
   page.onLoad({ from: 'order-create', id: 2 });
-  h.respond(0, { address: raw() });
+  h.respond(0, { address: { ...raw(), contact_salutation: 'mr' } });
   const events = [];
   let returned = 0;
   page.getOpenerEventChannel = () => ({ emit: (...args) => events.push(args) });
@@ -217,4 +218,19 @@ test('重新显示旧账号创建页时清空地址并退出，避免展示残�
   const { h, page } = create(); addressResponses(h, raw()); await flush();
   h.app.globalData.userInfo.id = 99; page.onShow(); assert.equal(page.data.selectedAddress, null); assert.equal(page.data.canSubmit, false);
   assert.equal(h.calls.relaunch.at(-1).url, '/pages/index/index');
+});
+
+test('old address shows default mister and saves the selected salutation separately', () => {
+  const h = harness();
+  h.login('enterprise');
+  const page = h.page('pages/address/edit/edit.js');
+  page.onLoad({ from: 'order-create', id: 2 });
+  h.respond(0, { address: raw() });
+  assert.equal(page.data.formData.contactSalutation, 'mr');
+  page.onContactSalutationChange({ detail: { value: 'ms' } });
+  page.saveAddress();
+  const request = h.calls.request.at(-1);
+  assert.equal(request.method, 'PUT');
+  assert.equal(request.data.contactSalutation, 'ms');
+  assert.equal(request.data.contactName, raw().contact_name);
 });

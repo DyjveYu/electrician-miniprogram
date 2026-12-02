@@ -7,6 +7,7 @@ require('../../../utils/visitCapture').register(Page, {
     singleAddress: false,
     formData: {
       contactName: '',
+      contactSalutation: 'mr',
       contactPhone: '',
       province: '',
       city: '',
@@ -63,7 +64,13 @@ require('../../../utils/visitCapture').register(Page, {
             longitude: typeof item.longitude !== 'undefined' ? item.longitude : null,
             isDefault: !!(item.is_default || item.isDefault)
           };
-          this._initialAddressForm = JSON.stringify(mapped);
+          if (this.data.singleAddress) {
+            mapped.contactSalutation = item.contact_salutation === 'ms' ? 'ms' : 'mr';
+          }
+          const initial = this.data.singleAddress
+            ? { ...mapped, contactSalutation: item.contact_salutation ?? null }
+            : mapped;
+          this._initialAddressForm = JSON.stringify(initial);
           this.setData({ formData: mapped });
         } else {
           wx.showToast({ title: res?.data?.message || '加载地址失败', icon: 'none' });
@@ -75,6 +82,10 @@ require('../../../utils/visitCapture').register(Page, {
   // 输入联系人
   onContactNameInput(e) {
     this.setData({ 'formData.contactName': e.detail.value });
+  },
+
+  onContactSalutationChange(e) {
+    this.setData({ 'formData.contactSalutation': e.detail.value });
   },
 
   // 输入电话
@@ -297,7 +308,8 @@ parseAddress(addressStr) {
 
 
     // ① 直接使用 formData
-    const formData = this.data.formData;
+    const { contactSalutation, ...fields } = this.data.formData;
+    const formData = this.data.singleAddress ? { ...fields, contactSalutation: contactSalutation || 'mr' } : fields;
     // ② 打印确认实际提交的数据
 
     // ③ 调用接口

@@ -407,6 +407,7 @@ require('../../../utils/visitCapture').register(Page, {
   _mapAddress(item) {
     return { id: item.id, contactName: item.contact_name || item.contactName || '', contactPhone: item.contact_phone || item.contactPhone || '',
       province: item.province || '', city: item.city || '', district: item.district || '', detail: item.detail_address || item.detail || '',
+      contactSalutation: item.contact_salutation,
       isDefault: !!item.is_default, latitude: item.latitude ?? null, longitude: item.longitude ?? null };
   },
 

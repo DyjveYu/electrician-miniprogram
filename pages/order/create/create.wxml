@@ -97,7 +97,10 @@
         <text wx:elif="{{addressError}}" class="placeholder">{{addressError}}</text>
         <block wx:elif="{{selectedAddress}}">
           <view>{{selectedAddressStr}}</view>
-          <text wx:if="{{contactPhone}}" class="display-phone">{{contactPhone}}</text>
+          <view>
+            <text wx:if="{{contactName}}">{{contactName}}{{selectedAddress.contactSalutation === 'mr' ? ' 先生' : (selectedAddress.contactSalutation === 'ms' ? ' 女士' : '')}} </text>
+            <text wx:if="{{contactPhone}}" class="display-phone">{{contactPhone}}</text>
+          </view>
         </block>
         <text wx:else class="placeholder">添加服务地址</text>
       </view>

@@ -154,3 +154,18 @@
   font-size: 17px;
   font-weight: 500;
 }
+
+.contact-salutation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24rpx;
+  margin-left: 160rpx;
+  color: #666666;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.contact-salutation label {
+  display: flex;
+  align-items: center;
+}
