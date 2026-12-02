@@ -24,7 +24,7 @@
   <!-- 问题描述 -->
   <view class="form-section">
     <view class="section-title">{{descriptionTitle}}</view>
-    <textarea placeholder="请填写服务内容..." placeholder-class="{{userType === 'user' ? 'personal-field-placeholder' : ''}}"
+    <textarea placeholder="订单服务需求文字描述，请填写主要需求：例如：灯不亮了；安装电热水器；修空调" placeholder-class="{{userType === 'user' ? 'personal-field-placeholder' : ''}}"
               value="{{description}}"
               bindinput="onDescriptionInput"
               maxlength="150"
