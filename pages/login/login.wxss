@@ -71,6 +71,16 @@ page { background: #fff; }
 .login-overlay .cancel-login { order: -1; background: #f2f2f4; color: #717780; border: 1rpx solid #ccc; font-size: 26rpx; }
 .login-overlay .login-btn, .login-overlay .login-btn.disabled { background: linear-gradient(90deg, #0c9556, #7ec47f); font-size: 34rpx; opacity: 1; }
 .login-overlay .form-placeholder { color: #aaa; }
+.order-login .form-placeholder,
+.order-login .send-code-btn {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.order-login .form-placeholder,
+.order-login .send-code-btn:not(.disabled) {
+  color: #666666;
+}
 .electrician-login .login-dialog { width: calc(100% - 24rpx); max-height: 92vh; }
 .electrician-login .login-form { padding: 54rpx 27rpx 32rpx; }
 .electrician-login .login-heading { margin-bottom: 34rpx; }

@@ -51,12 +51,12 @@
 </view>
 
 <!-- 图2／3：两个入口复用原登录流程 -->
-<view class="login-overlay {{selectedRole === 'electrician' ? 'electrician-login' : ''}}" wx:if="{{showLoginForm}}">
+<view class="login-overlay {{selectedRole === 'electrician' ? 'electrician-login' : 'order-login'}}" wx:if="{{showLoginForm}}">
   <view class="login-mask" bindtap="closeLoginForm" catchtouchmove="preventTouchMove"></view>
   <scroll-view class="login-dialog" scroll-y>
     <view class="login-form" id="login-form">
       <view class="login-heading">
-        <view class="form-title">{{selectedRole === 'electrician' ? '欢迎注册着安电工' : '欢迎使用着安订单登录'}}</view>
+        <view class="form-title">{{selectedRole === 'electrician' ? '欢迎注册着安电工' : '欢迎使用着安电工登录'}}</view>
       </view>
       <view class="login-description">
         欢迎您使用着安，您使用本应用前应当阅读并同意
@@ -66,7 +66,7 @@
       <view class="form-group">
         <text class="input-label">手机号</text>
         <view class="input-group">
-          <input class="form-input" type="number" placeholder="请输入手机号码" placeholder-class="form-placeholder" value="{{phone}}" bindinput="onPhoneInput" maxlength="11" disabled="{{isLogging}}" />
+          <input class="form-input" type="number" placeholder="{{selectedRole === 'electrician' ? '请输入手机号码' : '请填入手机号'}}" placeholder-class="form-placeholder" value="{{phone}}" bindinput="onPhoneInput" maxlength="11" disabled="{{isLogging}}" />
         </view>
         <text class="error-text" wx:if="{{phoneError}}">{{phoneError}}</text>
       </view>
