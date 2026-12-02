@@ -315,3 +315,15 @@
   background-color: #ff9800;
   color: #fff;
 }
+.contact-menu-item {
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  line-height: inherit;
+}
+
+.contact-menu-item::after {
+  border: 0;
+}

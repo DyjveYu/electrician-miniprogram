@@ -1,6 +1,7 @@
-/* 订单详情的金额、电话号码与导航样式基准。 */
-.display-money.display-money {
-  color: #f44336;
+/* 金额以底部「工单」列表的预付款金额为基准，电话与导航沿用订单详情样式。 */
+.display-money.display-money,
+.value.amount.display-money {
+  color: #ff9800;
 }
 
 .display-phone.display-phone {

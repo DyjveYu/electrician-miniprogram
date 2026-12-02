@@ -1,0 +1,57 @@
+function isOwner(role) {
+  return role === 'user' || role === 'enterprise';
+}
+
+function projectOwner(order, role) {
+  if (!order || role !== 'enterprise' || !order.project_billing) return false;
+
+  var billing = order.project_billing;
+  var status = order.status;
+  return (billing.pricingMode !== 'fixed_price' && billing.allDelivered && !billing.paid && status !== 'cancelled')
+    || (status !== 'pending_payment' && (billing.feePending || billing.depositPending))
+    || (!billing.members.length && (status === 'pending_payment' || status === 'recruiting'));
+}
+
+function detail(order, role) {
+  if (!order) return false;
+  if (projectOwner(order, role) || order.canReviewEnterprise) return true;
+
+  switch (order.status) {
+    case 'pending':
+    case 'recruiting':
+    case 'full':
+      return order.canAccept || order.canWithdraw || (order.canCancel && isOwner(role));
+    case 'pending_payment':
+      return order.canCancel || order.canPay;
+    case 'in_progress':
+      return order.canComplete;
+    case 'reviewing':
+      return order.canReviewProject;
+    case 'pending_second_review':
+      return order.canReviewProject || order.canReview;
+    case 'pending_repair_payment':
+      return order.canPayRepairFee || order.canSubmitCompletedUpdate;
+    case 'pending_review':
+      return order.canReview;
+    case 'accepted':
+      return order.canSubmitCompletedUpdate;
+    case 'completed_settled':
+      return order.canReview || order.canSubmitCompletedUpdate;
+    default:
+      return false;
+  }
+}
+
+function offsite(order, role) {
+  if (!order || !order.offsite_finance) return false;
+  if (role === 'electrician') return order.status === 'pending';
+  if (!isOwner(role)) return false;
+
+  var status = order.status;
+  return status === 'pending_payment' || status === 'pending'
+    || (status === 'pending_repair_payment'
+      && (order.offsite_finance.feePaymentPending || !order.offsite_finance.feePaymentReview))
+    || status === 'fixed_price_delivered' || status === 'pending_review' || status === 'pending_second_review';
+}
+
+module.exports = { detail: detail, offsite: offsite, projectOwner: projectOwner };

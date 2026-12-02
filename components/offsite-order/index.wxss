@@ -2,7 +2,7 @@
 
 @import "../../styles/order-detail-cards.wxss";
 
-.offsite-page { padding-bottom: calc(220rpx + env(safe-area-inset-bottom)); }
+.offsite-page.with-order-actions { padding-bottom: calc(220rpx + env(safe-area-inset-bottom)); }
 .offsite-content { font-size: 28rpx; line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
 .offsite-created { margin-top: 20rpx; }
 .offsite-page .image-list { margin-top: 20rpx; }

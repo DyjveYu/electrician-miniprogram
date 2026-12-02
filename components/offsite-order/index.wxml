@@ -1,4 +1,5 @@
-<view class="container offsite-page" wx:if="{{order && order.isOffsite}}">
+<wxs module="actions" src="../../utils/orderBottomActions.wxs" />
+<view class="container offsite-page {{actions.offsite(order, role) ? 'with-order-actions' : ''}}" wx:if="{{order && order.isOffsite}}">
   <view class="content-wrapper">
     <view class="status-section card">
       <view class="status-text">
@@ -97,9 +98,8 @@
 
     <dispatch-wait wx:if="{{order.dispatch_wait}}" detail-card="{{true}}" order="{{order}}" />
   </view>
-  <view class="bottom-bar unified-actions">
+  <view class="bottom-bar unified-actions" wx:if="{{actions.offsite(order, role)}}">
     <view class="bottom-content">
-      <button class="service-btn {{busy ? 'disabled' : ''}}" open-type="contact" disabled="{{busy}}"><text class="service-text">客服</text></button>
       <view class="action-area" wx:if="{{role === 'electrician' && order.status === 'pending' && order.offsite_finance}}">
         <button class="main-action-btn primary {{busy ? 'disabled' : ''}}" bindtap="take" loading="{{busy}}" disabled="{{busy}}">{{busy ? '接单中…' : '接单'}}</button>
       </view>
