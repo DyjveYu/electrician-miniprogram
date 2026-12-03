@@ -77,13 +77,13 @@
   </view>
   <block wx:if="{{userType === 'enterprise'}}">
     <view class="form-section enterprise-count-row">
-      <view class="enterprise-count-control"><text>需要</text><picker mode="selector" range="{{enterpriseCountRange}}" value="{{enterpriseCount - 1}}" bindchange="onEnterpriseCountChange" disabled="{{submitting || submissionUncertain || showPrepay}}"><view class="enterprise-count">{{enterpriseCount}}⌄</view></picker><text>名着安电工</text></view>
+      <view class="enterprise-count-control"><text>需要</text><picker mode="selector" range="{{enterpriseCountRange}}" value="{{enterpriseCount - 1}}" bindchange="onEnterpriseCountChange" disabled="{{submitting || submissionUncertain || showPrepay}}"><view class="enterprise-count">{{enterpriseCount}}</view></picker><text>名着安电工</text></view>
       <button class="multi-date-btn" disabled="{{enterpriseCount === 1 || submitting || submissionUncertain}}" bindtap="openProjectDates">多日期订单</button>
       <text class="project-date-summary" wx:if="{{projectDateConfirmed}}">{{projectDateSummary}}</text>
     </view>
     <view class="form-section" wx:if="{{enterpriseCount > 1 && serviceMode === 'on_site'}}">
       <view class="section-title">工程总费用 <text class="required">*</text></view>
-      <view class="amount-input-box"><text class="amount-currency display-money">¥</text><input class="amount-input" type="digit" value="{{projTotalAmount}}" bindinput="onProjAmountInput" placeholder="请输入整个工程的总费用" /></view>
+      <view class="amount-input-box project-amount-input-box"><text class="amount-currency display-money">¥</text><input class="amount-input" type="digit" value="{{projTotalAmount}}" bindinput="onProjAmountInput" placeholder="请输入整个工程的总费用" /></view>
       <text class="fee-hint">含15%平台使用费，整个日期区间只支付一次</text>
       <text class="fee-hint" wx:if="{{projElectricianFee}}">每位电工应得 <text class="display-money">¥{{projElectricianFee}}</text></text>
     </view>
