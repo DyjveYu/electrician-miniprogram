@@ -164,37 +164,12 @@ parseAddress(addressStr) {
   let district = '';
 
   // 1. 直辖市快速匹配（北京、上海、天津、重庆）
-  if (addressStr.startsWith('北京市')) {
-    province = '北京市';
-    city = '北京市';
-    const districtMatch = addressStr.match(/北京市(.+?[区县])/);
-    district = districtMatch ? districtMatch[1] : '';
-    console.log('解析结果(直辖市):', { province, city, district });
-    return { province, city, district };
-  }
-  else if (addressStr.startsWith('上海市')) {
-    province = '上海市';
-    city = '上海市';
-    const districtMatch = addressStr.match(/上海市(.+?[区县])/);
-    district = districtMatch ? districtMatch[1] : '';
-    console.log('解析结果(直辖市):', { province, city, district });
-    return { province, city, district };
-  }
-  else if (addressStr.startsWith('天津市')) {
-    province = '天津市';
-    city = '天津市';
-    const districtMatch = addressStr.match(/天津市(.+?[区县])/);
-    district = districtMatch ? districtMatch[1] : '';
-    console.log('解析结果(直辖市):', { province, city, district });
-    return { province, city, district };
-  }
-  else if (addressStr.startsWith('重庆市')) {
-    province = '重庆市';
-    city = '重庆市';
-    const districtMatch = addressStr.match(/重庆市(.+?[区县])/);
-    district = districtMatch ? districtMatch[1] : '';
-    console.log('解析结果(直辖市):', { province, city, district });
-    return { province, city, district };
+  const municipality = addressStr.match(/^(北京市|上海市|天津市|重庆市)/)?.[1];
+  if (municipality) {
+    let remainder = addressStr.slice(municipality.length);
+    if (remainder.startsWith(municipality)) remainder = remainder.slice(municipality.length);
+    const districtMatch = remainder.match(/^(.+?[区县])/);
+    return { province: municipality, city: municipality, district: districtMatch?.[1] || '' };
   }
 
   // 2. 自治区/特别行政区
