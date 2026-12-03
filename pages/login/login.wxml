@@ -56,7 +56,7 @@
   <scroll-view class="login-dialog" scroll-y>
     <view class="login-form" id="login-form">
       <view class="login-heading">
-        <view class="form-title">{{selectedRole === 'electrician' ? '欢迎注册着安电工' : '欢迎使用着安电工登录'}}</view>
+        <view class="form-title">{{selectedRole === 'electrician' ? '欢迎注册登录着安电工' : '欢迎使用着安电工登录'}}</view>
       </view>
       <view class="login-description">
         欢迎您使用着安，您使用本应用前应当阅读并同意
@@ -90,7 +90,7 @@
       </view>
       <view wx:if="{{selectedRole === 'electrician' && directElectricianRegistration}}" class="conversion-warning">转电工前请先处理完原订单、推荐佣金和提现；若该手机号已有个人／企业身份，本次注册会使其失效。</view>
       <view class="login-actions">
-        <button class="login-btn {{!canLogin || isLogging ? 'disabled' : ''}}" bindtap="login" disabled="{{!canLogin || isLogging}}">{{isLogging ? '登录中...' : (selectedRole === 'electrician' ? '去注册' : '我要找电工')}}</button>
+        <button class="login-btn {{!canLogin || isLogging ? 'disabled' : ''}}" bindtap="login" disabled="{{!canLogin || isLogging}}">{{isLogging ? '登录中...' : (selectedRole === 'electrician' ? '去注册登录' : '我要找电工')}}</button>
         <button class="cancel-login" bindtap="closeLoginForm" disabled="{{isLogging}}">取消</button>
       </view>
     </view>
