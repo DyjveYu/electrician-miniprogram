@@ -13,7 +13,7 @@ require('../../../utils/visitCapture').register(Page, {
   data: {
     editing: false,
     mode: 'apply', // apply: 申请认证, view: 查看认证
-    workTypes: ['maintenance'], // 默认选中维修电工
+    workTypes: ['maintenance'], // 沿用已有认证记录缺少工作类型时的初始值
     isMaintenanceChecked: true, // 维修电工是否选中
     isInstallationChecked: false, // 安装电工是否选中
     formData: {
@@ -166,7 +166,11 @@ require('../../../utils/visitCapture').register(Page, {
           // 兼容两种返回结构：{ certification } 或直接返回认证实体 / { status: 'none' }
           const cert = data.certification || (data.user_id || data.status ? data : null);
           const status = (data.status || cert?.status || 'none');
-          const workTypes = cert?.work_types ? String(cert.work_types).split(',') : this.data.workTypes;
+          let workTypes = cert?.work_types ? String(cert.work_types).split(',') : this.data.workTypes;
+          if (status === 'none' && !this.initialWorkTypesApplied) {
+            workTypes = ['maintenance', 'installation'];
+            this.initialWorkTypesApplied = true;
+          }
           const region = cert?.region
             ? String(cert.region).split(',')
             : (cert?.service_area ? this.parseServiceAreaToRegion(cert.service_area) : this.data.region);
