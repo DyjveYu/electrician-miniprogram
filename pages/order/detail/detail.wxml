@@ -159,7 +159,7 @@
       <view class="section-title">电工信息</view>
       <view class="electrician-info-row">
         <view>
-          <text class="electrician-name">{{order.electrician.name}}</text>
+          <text class="electrician-name">电工{{order.electrician.publicWorkNo ? ' ' + order.electrician.publicWorkNo : ''}}</text>
         </view>
         <button
           wx:if="{{order.electrician && order.electrician.phone}}"
@@ -175,28 +175,28 @@
 
     <!-- 电工视角：维修明细（已接单/待支付维修费） -->
     <view class="section card detail-body-emphasis" wx:if="{{(order.status === 'accepted' || order.status === 'pending_repair_payment') && !(currentRole === 'electrician' && order.projRequiredCount)}}">
-      <view class="section-title">维修明细</view>
+      <view class="section-title">服务明细</view>
             <view class="info-row" wx:if="{{order.amount}}">
-        <text class="label">{{order.prepayLabel || '预付款'}}：</text>
+        <text class="label">{{order.projRequiredCount ? (order.prepayLabel || '预付款') : '上门费'}}：</text>
         <text class="value amount display-money">{{order.amount || '30.00'}}元</text>
       </view>
       <block wx:if="{{order.canSubmitCompletedUpdate}}">
         <view class="update-form">
         <view class="form-item">
-          <text class="form-label">剩余维修款（单位:元）</text>
+          <text class="form-label">工单费（元）：</text>
           <input
             class="amount-input"
-            placeholder="请输入维修金额"
+            placeholder="请输入工单费"
             value="{{updateAmount}}"
             bindinput="onUpdateAmountInput"
             type="digit"
           />
           </view>
           <view class="form-item">
-            <text class="form-label">维修内容：</text>
+            <text class="form-label">服务内容：</text>
             <textarea
               class="work-content-input"
-              placeholder="填写维修内容"
+              placeholder="填写服务内容"
               value="{{updateContent}}"
               bindinput="onUpdateContentInput"
               maxlength="500"
@@ -206,20 +206,20 @@
       </block>
       <block wx:else>
         <view class="form-item">
-          <text class="form-label">维修金额：</text>
+          <text class="form-label">工单费：</text>
           <text class="value amount display-money">{{order.repairAmount || updateAmount || '0.00'}}元</text>
         </view>
         <view class="form-item">
-          <text class="form-label">维修内容：</text>
-          <text class="form-value work-text">{{order.workContent || '暂无维修内容'}}</text>
+          <text class="form-label">服务内容：</text>
+          <text class="form-value work-text">{{order.workContent || '暂无服务内容'}}</text>
         </view>
       </block>
     </view>
 
-    <!-- 电工和用户双视角：维修内容（进行中/待评价/已完成/待支付/已结算/多日工程招募/满员/评价中） -->
-    <!-- 维修明细：电工或企业查看多日工程时不显示（工程信息卡片已包含） -->
+    <!-- 电工和用户双视角：服务内容（进行中/待评价/已完成/待支付/已结算/多日工程招募/满员/评价中） -->
+    <!-- 服务明细：电工或企业查看多日工程时不显示（工程信息卡片已包含） -->
     <view class="section card detail-body-emphasis" wx:if="{{(order.status === 'in_progress' || order.status === 'pending_review' || order.status === 'completed_settled' || order.status === 'pending_payment' || order.status === 'settled' || order.status === 'recruiting' || order.status === 'full' || order.status === 'reviewing') && !((currentRole === 'electrician' || currentRole === 'enterprise') && order.projRequiredCount)}}">
-      <view class="section-title">维修明细</view>
+      <view class="section-title">服务明细</view>
       <!-- 多日工程：展示电工费用明细 -->
       <block wx:if="{{order.projRequiredCount}}">
         <view class="info-row" wx:if="{{order.projElectricianFee}}">
@@ -238,15 +238,15 @@
       <!-- 非多日工程：原有展示逻辑 -->
       <block wx:else>
        <view class="info-row" wx:if="{{order.amount && order.status !== 'cancelled' && order.status !== 'closed'}}">
-        <text class="label">{{order.prepayLabel || '预付款'}}：</text>
+        <text class="label">{{order.projRequiredCount ? (order.prepayLabel || '预付款') : '上门费'}}：</text>
         <text class="value display-money">{{order.amount}}元</text>
       </view>
       <view class="info-row" wx:if="{{order.repairAmount}}">
-        <text class="label">维修款：</text>
+        <text class="label">工单费：</text>
         <text class="value display-money">{{order.repairAmount}}元</text>
       </view>
       <view class="info-row" wx:if="{{order.repairAmount}}">
-        <text class="label">维修内容：</text>
+        <text class="label">服务内容：</text>
         <text class="value">{{order.workContent}}</text>
       </view>
        <!-- 维修图片 -->
@@ -268,10 +268,10 @@
         </view>
 
 
-      <!-- 电工填写维修内容 -->
+      <!-- 电工填写服务内容 -->
       <view wx:if="{{action === 'complete'}}" class="work-form">
         <view class="form-item">
-          <text class="form-label">维修内容：</text>
+          <text class="form-label">服务内容：</text>
           <textarea
             class="work-content-input"
             placeholder="请详细描述维修过程和结果"
@@ -304,14 +304,14 @@
 
       </view>
 
-      <!-- 显示已填写的维修内容 -->
+      <!-- 显示已填写的服务内容 -->
       <view wx:else>
 
 
 
 
         <view wx:if="{{!order.workContent}}" class="no-work-content">
-          <text>电工暂未填写维修内容</text>
+          <text>电工暂未填写服务内容</text>
         </view>
       </view>
       </block>

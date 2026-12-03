@@ -488,8 +488,9 @@
 
 .electrician-contact-text {
   white-space: nowrap;
-  font-size: calc(22rpx + var(--detail-body-increase, 1px));
-  color: #666;
+  font-size: 16px;
+  font-weight: 500;
+  color: #1976d2;
 }
 
 .review-section .section-title {

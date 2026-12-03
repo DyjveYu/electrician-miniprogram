@@ -44,7 +44,7 @@
     <view class="section card" wx:if="{{(role === 'user' || role === 'enterprise') && order.electrician.id}}">
       <view class="section-title">电工信息</view>
       <view class="offsite-electrician">
-        <text class="offsite-electrician-name">{{order.electrician.name || '接单电工'}}</text>
+        <text class="offsite-electrician-name">电工{{order.electrician.publicWorkNo ? ' ' + order.electrician.publicWorkNo : ''}}</text>
         <button wx:if="{{order.electrician.phone}}" class="offsite-button secondary offsite-contact {{busy ? 'is-disabled' : ''}}" data-phone="{{order.electrician.phone}}" bindtap="call" disabled="{{busy}}">联系电工</button>
       </view>
     </view>

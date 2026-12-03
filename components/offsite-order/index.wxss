@@ -44,3 +44,9 @@
 .offsite-page .contact-name, .offsite-page .contact-phone,
 .offsite-page .offsite-address-detail { font-size: calc(28rpx + 2px); }
 .offsite-page .contact-phone.display-phone { color: #1976d2; }
+
+.offsite-button.secondary.offsite-contact {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1976d2;
+}
