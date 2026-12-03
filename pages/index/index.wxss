@@ -380,6 +380,7 @@
 
 .home-viewport { --order-home-background: #f3f3f3; display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #fff; }
 .home-navigation { flex: 0 0 auto; background: #fff; color: #000; }
+.home-status-bar { background: #0F9D58; }
 .home-navigation-electrician { background: #009988; color: #fff; }
 .home-navigation-order { background: #10974b; color: #fff; }
 .home-navigation-order .home-navigation-title { letter-spacing: 3rpx; }

@@ -893,6 +893,7 @@
 
 .create-navigation-return { display: flex; align-items: center; }
 
+.personal-order-form > .form-section .desc-textarea,
 .personal-order-form > .form-section .personal-field-placeholder,
 .personal-order-form > .form-section .placeholder {
   font-size: 18px;
@@ -900,7 +901,6 @@
   color: #666666;
 }
 
-.personal-order-form > .form-section .desc-textarea,
 .personal-order-form > .form-section .form-item .value {
   color: #222222;
 }
