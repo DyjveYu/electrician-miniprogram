@@ -1,7 +1,8 @@
 <view class="container">
   <view class="header">
     <text class="title">推荐达人</text>
-    <text class="subtitle">分享给好友，赚取3%佣金</text>
+    <text class="subtitle" wx:if="{{commissionRate !== null}}">当前佣金比例 {{commissionRate}}%</text>
+    <text class="subtitle" wx:elif="{{!loading}}">当前佣金比例暂不可用</text>
   </view>
 
   <view class="stats-card" wx:if="{{referrerInfo}}">
@@ -55,7 +56,7 @@
     <view class="section-title">佣金规则</view>
     <view class="rule-item">
       <text class="rule-dot">•</text>
-      <text class="rule-text">好友通过您的分享链接或二维码下单，订单完成后您可获得订单金额3%的佣金</text>
+      <text class="rule-text">当前比例适用于之后通过您的分享链接或二维码新建、且符合条件的个人订单。</text>
     </view>
     <view class="rule-item">
       <text class="rule-dot">•</text>

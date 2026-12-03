@@ -2,6 +2,7 @@
 require('../../utils/visitCapture').register(Page, {
   data: {
     referrerInfo: null,
+    commissionRate: null,
     loading: true
   },
 
@@ -15,16 +16,21 @@ require('../../utils/visitCapture').register(Page, {
 
   loadReferrerInfo() {
     const app = getApp();
-    this.setData({ loading: true });
+    const requestId = (this.referrerInfoRequestId || 0) + 1;
+    this.referrerInfoRequestId = requestId;
+    this.setData({ loading: true, commissionRate: null });
 
     wx.request({
       url: `${app.globalData.baseUrl}/user-referrers/info`,
       method: 'GET',
       header: { 'Authorization': `Bearer ${app.globalData.token}` },
       success: (res) => {
+        if (this.referrerInfoRequestId !== requestId) return;
         if (res.data && res.data.code === 200) {
+          const rate = res.data.data?.commissionRate;
           this.setData({
             referrerInfo: res.data.data,
+            commissionRate: Number.isInteger(rate) && rate >= 0 && rate <= 99 ? rate : null,
             loading: false
           });
         } else {
@@ -32,6 +38,7 @@ require('../../utils/visitCapture').register(Page, {
         }
       },
       fail: () => {
+        if (this.referrerInfoRequestId !== requestId) return;
         this.setData({ loading: false });
         wx.showToast({ title: '网络错误', icon: 'none' });
       }
