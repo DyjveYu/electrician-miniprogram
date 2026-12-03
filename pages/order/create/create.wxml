@@ -84,7 +84,7 @@
     <view class="form-section" wx:if="{{enterpriseCount > 1 && serviceMode === 'on_site'}}">
       <view class="section-title">工程总费用 <text class="required">*</text></view>
       <view class="amount-input-box project-amount-input-box"><text class="amount-currency display-money">¥</text><input class="amount-input" type="digit" value="{{projTotalAmount}}" bindinput="onProjAmountInput" placeholder="请输入整个工程的总费用" /></view>
-      <text class="fee-hint">含15%平台使用费，整个日期区间只支付一次</text>
+      <text class="fee-hint">整个日期区间只支付一次</text>
       <text class="fee-hint" wx:if="{{projElectricianFee}}">每位电工应得 <text class="display-money">¥{{projElectricianFee}}</text></text>
     </view>
   </block>

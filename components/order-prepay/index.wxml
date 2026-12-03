@@ -28,8 +28,8 @@
         <button wx:else class="deferred-prepay-action" bindtap="payLater" disabled="{{submitting || feeLoading || !amount}}">稍后支付</button>
       </block>
       <view class="prepay-payment-options">
-        <view wx:if="{{offsite}}" class="prepay-price-note">{{mode === 'fixed_price' ? '总工费含15%平台费，下单时一次付清。' : '工费另付，工费支付成功后押金全额原路退回。'}}</view>
-        <view wx:elif="{{project}}" class="prepay-price-note">本次支付工程总费用（含15%平台使用费）。</view>
+        <view wx:if="{{offsite}}" class="prepay-price-note">{{mode === 'fixed_price' ? '总工费下单时一次付清。' : '工费另付，工费支付成功后押金全额原路退回。'}}</view>
+        <view wx:elif="{{project}}" class="prepay-price-note">本次支付工程总费用。</view>
         <order-subscription wx:if="{{!project && orderId > 0}}" order-id="{{orderId}}" />
       </view>
     </block>
@@ -40,11 +40,11 @@
         <label><radio value="fixed_price" checked="{{mode === 'fixed_price'}}" disabled="{{confirming}}" color="#16835c"/>一口价</label>
       </radio-group>
       <block wx:if="{{offsite && mode === 'fixed_price'}}">
-        <text class="hint">总工费含15%平台费，下单时一次付清</text>
+        <text class="hint">总工费下单时一次付清</text>
         <input class="amount" type="digit" placeholder="输入一口价（元）" value="{{price}}" bindinput="inputPrice" disabled="{{confirming}}" />
       </block>
       <view wx:elif="{{offsite && !project}}" class="hint">订单押金<text class="display-money">200元</text>；工费另付，工费支付成功后押金全额原路退回。</view>
-      <view wx:if="{{project && !offsite}}" class="hint">本次支付工程总费用（含15%平台使用费）</view>
+      <view wx:if="{{project && !offsite}}" class="hint">本次支付工程总费用</view>
       <view wx:if="{{project && offsite && mode !== 'fixed_price'}}" class="hint">{{(projectPrice.deposit || amount) / 200}}人 × <text class="display-money">200元</text>，工费另付，押金原路全退</view>
       <view wx:if="{{!offsite || mode !== 'fixed_price'}}" class="amount"><text wx:if="{{!offsite}}" class="onsite-fee-label">{{project ? '工程总费用' : '上门费'}}：</text><text class="display-money {{!offsite ? 'onsite-fee-value' : ''}}">¥{{offsite ? (project ? (projectPrice.deposit || amount) : '200.00') : amount}}</text></view>
       <view class="agreement-link" bindtap="read">阅读《订单预约服务预付款协议》</view>
