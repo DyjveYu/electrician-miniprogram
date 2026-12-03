@@ -56,6 +56,7 @@ test('home renders the combined server list without applying its own base-only f
       if (name.endsWith('/api')) return { OrderAPI: { getOrderList: async value => { params = value; return { code: 200, data: { list: orders, total: 3 } }; } } };
       if (name.endsWith('/util')) return { getOrderStatusText: value => value, formatTime: value => value };
       if (name.endsWith('enterpriseSession')) return {};
+      if (name.endsWith('orderTakeFeedback')) return require('../utils/orderTakeFeedback');
       if (name.endsWith('orderSubscription')) return { load: async () => {}, subscribe() {}, hide() {} };
       if (name.endsWith('/visitCapture')) return { register: (register, definition) => register(definition) };
       throw new Error('Unexpected dependency: ' + name);
@@ -67,3 +68,36 @@ test('home renders the combined server list without applying its own base-only f
   assert.deepEqual(Array.from(page.data.nearbyOrders, item => item.id), [1, 2, 3]);
   assert.equal(page.data.nearbyOrders[2].address.city, '深圳市');
 });
+
+test('home precheck offers deposit navigation without automatically taking an order', () => {
+  const h = harness();
+  h.login();
+  const page = h.page('pages/index/index.js');
+  page.checkDepositAndTakeOrder(20);
+  h.respond(0, { hasDeposit: false, status: null });
+  const prompt = h.calls.modal.at(-1);
+  assert.equal(prompt.content, '需要缴纳押金后才能接单');
+  prompt.success({ confirm: false });
+  assert.equal(h.calls.navigate.length, 0);
+  prompt.success({ confirm: true });
+  assert.equal(h.calls.navigate.at(-1).url, '/pages/profile/deposit/deposit');
+  assert.equal(h.calls.request.length, 1);
+});
+
+for (const file of ['pages/order/detail/detail.js', 'pages/order-landing-detail/index.js']) {
+  test(file + ' sends an unpaid electrician to the deposit page after confirmation', () => {
+    const h = harness();
+    h.login();
+    const page = h.page(file);
+    page.setData({ orderId: '20', order: { id: 20, status: 'pending' } });
+    page.acceptOrder();
+    h.calls.modal.at(-1).success({ confirm: true });
+    h.respond(0, { reason: 'ELECTRICIAN_DEPOSIT_REQUIRED' }, 403);
+    const prompt = h.calls.modal.at(-1);
+    assert.equal(prompt.content, '需要缴纳押金后才能接单');
+    assert.equal(page.data.taking, false);
+    prompt.success({ confirm: true });
+    assert.equal(h.calls.navigate.at(-1).url, '/pages/profile/deposit/deposit');
+    assert.equal(h.calls.request.length, 1);
+  });
+}

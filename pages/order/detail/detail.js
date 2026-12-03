@@ -3,7 +3,7 @@ const orderEntry = require('../../../utils/orderEntry');
 const personalOrder = require('../../../utils/personalOrder');
 const orderContact = require('../../../utils/orderContact');
 const enterpriseSession = require('../../../utils/enterpriseSession');
-const { regionError, isTakeSuccess } = require('../../../utils/orderTakeFeedback');
+const { regionError, isTakeSuccess, handleDepositRequired } = require('../../../utils/orderTakeFeedback');
 // pages/order/detail/detail.js
 const app = getApp();
 const MAX_FINAL_AMOUNT = 99999999.99; // 数据库 decimal(10,2) 最大支持 8 位整数 + 2 小数
@@ -408,6 +408,7 @@ require('../../../utils/visitCapture').register(Page, {
             wx.hideLoading();
             this._takePending = false;
             this.setData({ taking: false });
+            if (handleDepositRequired(res.data?.data?.reason)) return;
             const regionMessage = regionError(res);
             if (regionMessage) {
               this.setData({ takeBlocked: true });

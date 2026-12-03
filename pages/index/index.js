@@ -1,3 +1,4 @@
+const { showDepositGuidance } = require('../../utils/orderTakeFeedback');
 const enterpriseSession = require('../../utils/enterpriseSession');
 const orderSubscription = require('../../utils/orderSubscription');
 // pages/index/index.js
@@ -692,27 +693,17 @@ require('../../utils/visitCapture').register(Page, {
    */
   checkDepositAndTakeOrder(orderId) {
     const app = getApp();
+    const token = app.globalData.token;
 
     enterpriseSession.request({
       url: `${app.globalData.baseUrl}/deposits/status`,
       method: 'GET',
       header: { 'Authorization': `Bearer ${app.globalData.token}` },
       success: (res) => {
-        if (res.data.code === 200) {
-          const data = res.data.data || {};
+        if (res.data?.code === 200 && res.data.data && (res.data.data.hasDeposit === false || typeof res.data.data.status === 'string')) {
+          const data = res.data.data;
           if (data.status !== 'paid') {
-            wx.showModal({
-              title: '提示',
-              content: '需要缴纳押金后才能接单，是否前往缴纳？',
-              confirmText: '去缴纳',
-              success: (modalRes) => {
-                if (modalRes.confirm) {
-                  wx.navigateTo({
-                    url: '/pages/profile/deposit/deposit'
-                  });
-                }
-              }
-            });
+            showDepositGuidance(() => app.globalData.token === token);
             return;
           }
           // 押金已缴，跳转到订单详情页

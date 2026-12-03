@@ -3,7 +3,7 @@ const orderEntry = require('../../utils/orderEntry');
 const enterpriseSession = require('../../utils/enterpriseSession');
 const personalOrder = require('../../utils/personalOrder');
 const orderContact = require('../../utils/orderContact');
-const { regionError, isTakeSuccess } = require('../../utils/orderTakeFeedback');
+const { regionError, isTakeSuccess, handleDepositRequired } = require('../../utils/orderTakeFeedback');
 // pages/order-landing-detail/index.js
 // 落地页订单详情（独立副本）—— 所有操作后留在本页刷新，不跳转其他页面
 const app = getApp();
@@ -320,6 +320,7 @@ require('../../utils/visitCapture').register(Page, {
             wx.hideLoading();
             this._takePending = false;
             this.setData({ taking: false });
+            if (handleDepositRequired(res.data?.data?.reason)) return;
             const message = regionError(res);
             if (message) {
               this.setData({ takeBlocked: true });

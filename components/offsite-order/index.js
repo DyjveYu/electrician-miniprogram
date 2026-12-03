@@ -1,3 +1,4 @@
+const { handleDepositRequired } = require('../../utils/orderTakeFeedback');
 const flow = require('../../utils/offsiteOrder');
 const entry = require('../../utils/orderEntry');
 const personal = require('../../utils/personalOrder');
@@ -21,7 +22,7 @@ Component({
       const app = getApp(), key = entry.key(app), token = app.globalData.token, generation = this._generation;
       const current = () => this._active !== false && generation === this._generation && key && key === entry.key(app) && token === app.globalData.token;
       this.setData({ busy: true });
-      try { await fn(current); if (current()) this.triggerEvent('refresh'); }
+      try { const result = await fn(current); if (result !== false && current()) this.triggerEvent('refresh'); }
       catch (error) { if (current() && !error.stale) wx.showModal({ title: '暂未完成', content: error.message || '请刷新核对原订单', showCancel: false, confirmColor: '#16835c' }); }
       finally { if (current()) this.setData({ busy: false }); }
     },
@@ -29,7 +30,19 @@ Component({
       const app = getApp(), key = entry.key(app), generation = this._generation;
       return new Promise(resolve => wx.showModal({ title: '请确认', content: text, confirmColor: '#16835c', success: result => resolve(!!result.confirm && this._active !== false && generation === this._generation && key === entry.key(app)), fail: () => resolve(false) }));
     },
-    take() { return this.run(async () => { if (await this.confirm(this.data.order.isFixedPrice ? '确认按约定的一口价接取此订单？' : '确认接取此不上门订单？工费由双方确认，200元订单押金不属于电工收入。')) await flow.request('POST', `/orders/${this.data.order.id}/take`); }); },
+    take() {
+      return this.run(async current => {
+        const order = this.data.order;
+        const message = order.isFixedPrice ? '确认按约定的一口价接取此订单？' : '确认接取此不上门订单？工费由双方确认，200元订单押金不属于电工收入。';
+        if (!await this.confirm(message)) return;
+        try {
+          await flow.request('POST', `/orders/${order.id}/take`);
+        } catch (error) {
+          if (current() && handleDepositRequired(error.data?.reason, current)) return false;
+          throw error;
+        }
+      });
+    },
     start() { return this.run(() => flow.request('PUT', `/orders/${this.data.order.id}/start`)); },
     delivery() { return this.run(async () => {
       if (await this.confirm('确认电工已按约完成服务并进入评价？')) await flow.request('POST', `/orders/${this.data.order.id}/offsite/confirm-delivery`);

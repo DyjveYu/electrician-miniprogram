@@ -272,3 +272,18 @@ test('fixed price electrician submits delivery without another quote', async () 
   assert.equal(h.calls.request[0].data.repair_content,'已完成服务');
   h.respond(0,{}); await work;
 });
+
+test('offsite take routes deposit rejection to the deposit page without refreshing', async () => {
+  const { h, p, events } = widget('electrician');
+  const taking = p.take();
+  h.calls.modal.at(-1).success({ confirm: true });
+  await Promise.resolve();
+  h.respond(0, { reason: 'ELECTRICIAN_DEPOSIT_REQUIRED' }, 403);
+  await taking;
+  const prompt = h.calls.modal.at(-1);
+  assert.equal(prompt.confirmText, '去缴纳');
+  assert.equal(p.data.busy, false);
+  assert.deepEqual(events, []);
+  prompt.success({ confirm: true });
+  assert.equal(h.calls.navigate.at(-1).url, '/pages/profile/deposit/deposit');
+});

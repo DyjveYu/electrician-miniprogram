@@ -21,4 +21,24 @@ function isTakeSuccess(response) {
   return body.success === true;
 }
 
-module.exports = { regionError, isTakeSuccess };
+function showDepositGuidance(isCurrent = () => true) {
+  wx.showModal({
+    title: '提示',
+    content: '需要缴纳押金后才能接单',
+    confirmText: '去缴纳',
+    cancelText: '取消',
+    success: result => {
+      if (result.confirm && isCurrent()) {
+        wx.navigateTo({ url: '/pages/profile/deposit/deposit' });
+      }
+    }
+  });
+}
+
+function handleDepositRequired(reason, isCurrent) {
+  if (reason !== 'ELECTRICIAN_DEPOSIT_REQUIRED') return false;
+  showDepositGuidance(isCurrent);
+  return true;
+}
+
+module.exports = { regionError, isTakeSuccess, showDepositGuidance, handleDepositRequired };
