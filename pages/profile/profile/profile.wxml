@@ -247,7 +247,7 @@
   <!-- 退出登录 -->
   <view class="logout-section">
     <button class="logout-btn" bindtap="logout">
-      退出登录
+      退出或重新登录
     </button>
   </view>
 </view>

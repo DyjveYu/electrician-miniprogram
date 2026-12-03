@@ -9,7 +9,7 @@
     <view class="service-card" bindtap="createOrder">
       <image class="service-icon" src="/images/content-ui/zap.svg" mode="aspectFit" aria-hidden="true" />
       <view class="service-info">
-        <text class="service-title">立即下单</text>
+        <text class="service-title">立即下单找电工</text>
         <text class="service-desc">持证电工为您服务</text>
       </view>
       <view class="nav-chevron nav-chevron-light" aria-hidden="true"></view>

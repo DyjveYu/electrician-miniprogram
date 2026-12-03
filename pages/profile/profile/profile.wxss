@@ -1,5 +1,6 @@
 /* pages/profile/profile/profile.wxss */
 .container {
+  font-size: calc(28rpx + 2px);
   background-color: #f5f5f5;
   min-height: 100vh;
   padding-bottom: 40rpx;
@@ -32,14 +33,14 @@
 
 .frozen-title {
   display: block;
-  font-size: 32rpx;
+  font-size: calc(32rpx + 2px);
   font-weight: bold;
   margin-bottom: 8rpx;
 }
 
 .frozen-desc {
   display: block;
-  font-size: 24rpx;
+  font-size: calc(24rpx + 2px);
   opacity: 0.9;
 }
 
@@ -48,7 +49,7 @@
   height: 80rpx;
   background-color: #fff;
   color: #ff6b6b;
-  font-size: 28rpx;
+  font-size: calc(28rpx + 2px);
   font-weight: bold;
   border-radius: 40rpx;
   display: flex;
@@ -91,7 +92,7 @@
   right: -5rpx;
   background-color: #4caf50;
   color: #fff;
-  font-size: 20rpx;
+  font-size: calc(20rpx + 2px);
   padding: 4rpx 8rpx;
   border-radius: 10rpx;
   border: 2rpx solid #fff;
@@ -102,24 +103,25 @@
 }
 
 .user-info {
+  min-width: 0;
   flex: 1;
 }
 
 .user-name {
-  font-size: 36rpx;
+  font-size: calc(36rpx + 2px);
   font-weight: 600;
   margin-bottom: 10rpx;
 }
 
 .work-no {
   display: block;
-  font-size: 24rpx;
+  font-size: calc(24rpx + 2px);
   opacity: 0.8;
   margin-top: 6rpx;
 }
 
 .user-phone {
-  font-size: 28rpx;
+  font-size: calc(28rpx + 2px);
   opacity: 0.9;
   margin-bottom: 15rpx;
 }
@@ -129,7 +131,7 @@
 }
 
 .status-text {
-  font-size: 24rpx;
+  font-size: calc(24rpx + 2px);
   padding: 6rpx 12rpx;
   border-radius: 12rpx;
   background-color: rgba(255, 255, 255, 0.2);
@@ -159,13 +161,13 @@
 }
 
 .stat-number {
-  font-size: 32rpx;
+  font-size: calc(32rpx + 2px);
   font-weight: 600;
   margin-bottom: 8rpx;
 }
 
 .stat-label {
-  font-size: 24rpx;
+  font-size: calc(24rpx + 2px);
   opacity: 0.8;
 }
 
@@ -179,7 +181,7 @@
 }
 
 .card-title {
-  font-size: 32rpx;
+  font-size: calc(32rpx + 2px);
   font-weight: 600;
   color: #333;
   margin-bottom: 20rpx;
@@ -195,7 +197,7 @@
   display: flex;
   align-items: center;
   margin-bottom: 20rpx;
-  font-size: 28rpx;
+  font-size: calc(28rpx + 2px);
 }
 
 .info-row:last-child {
@@ -251,20 +253,21 @@
 }
 
 .menu-content {
+  min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 .menu-title {
-  font-size: 28rpx;
+  font-size: calc(28rpx + 2px);
   color: #333;
   font-weight: 500;
   margin-bottom: 6rpx;
 }
 
 .menu-desc {
-  font-size: 24rpx;
+  font-size: calc(24rpx + 2px);
   color: #999;
 }
 
@@ -273,7 +276,7 @@
 }
 
 .badge-text {
-  font-size: 22rpx;
+  font-size: calc(22rpx + 2px);
   padding: 4rpx 10rpx;
   border-radius: 10rpx;
   font-weight: 500;
@@ -299,7 +302,7 @@
   height: 88rpx;
   background-color: #fff;
   color: #ff9800;
-  font-size: 28rpx;
+  font-size: calc(28rpx + 2px);
   border: 2rpx solid #ff9800;
   border-radius: 12rpx;
   display: flex;
@@ -326,4 +329,8 @@
 
 .contact-menu-item::after {
   border: 0;
+}
+
+.nickname, .menu-title, .menu-desc {
+  overflow-wrap: anywhere;
 }
