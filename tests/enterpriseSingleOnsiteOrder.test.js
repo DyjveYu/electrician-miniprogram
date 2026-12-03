@@ -181,8 +181,9 @@ for (const file of ['pages/order/detail/detail.js', 'pages/order-landing-detail/
     assert.equal(page.data.order.orderUserPhone, account);
     assert.equal(page.data.order.contactDisplay, contact);
     const dial = page.data.order.isOffsite ? h.component('components/offsite-order/index.js').call : page.makePhoneCall;
-    dial({ currentTarget: { dataset: { phone: page.data.order.orderUserPhone } } });
-    dial({ currentTarget: { dataset: { phone: page.data.order.contactPhone } } });
+    const receiver = page.data.order.isOffsite ? { data: { role: page.data.currentRole, order: page.data.order } } : page;
+    dial.call(receiver, { currentTarget: { dataset: { phone: page.data.order.orderUserPhone } } });
+    dial.call(receiver, { currentTarget: { dataset: { phone: page.data.order.contactPhone } } });
     assert.deepEqual(dialed, [account, contact]);
 
     page.loadOrderDetail();

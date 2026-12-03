@@ -54,15 +54,15 @@ Component({
       if (await this.confirm('确认电工已按约完成服务并进入评价？')) await flow.request('POST', `/orders/${this.data.order.id}/offsite/confirm-delivery`);
     }); },
     quote() { return this.run(async () => {
+      const content = this.data.content?.trim();
+      if (!content) throw new Error('请填写服务内容');
       if (this.data.order.isFixedPrice) {
-        if (!this.data.content.trim()) throw new Error('请填写完成说明');
-        if (await this.confirm('提交交付内容供下单人确认？')) await flow.request('POST', `/orders/${this.data.order.id}/offsite/quote`, { repair_content: this.data.content.trim(), repair_images: this.data.images });
+        if (await this.confirm('提交交付内容供下单人确认？')) await flow.request('POST', `/orders/${this.data.order.id}/offsite/quote`, { repair_content: content, repair_images: this.data.images });
         return;
       }
       if (!/^\d+(\.\d{1,2})?$/.test(this.data.amount) || Number(this.data.amount) < .01 || Number(this.data.amount) > 99999999.99) throw new Error('工费为0.01至99,999,999.99元，最多两位小数');
-      if (!this.data.content.trim()) throw new Error('请填写已经完成的服务内容');
       if (await this.confirm(`已完成服务，提交工费${this.data.amount}元（含15%平台费），等待用户另行支付？`)) {
-        await flow.request('POST', `/orders/${this.data.order.id}/offsite/quote`, { amount: this.data.amount, repair_content: this.data.content, repair_images: this.data.images });
+        await flow.request('POST', `/orders/${this.data.order.id}/offsite/quote`, { amount: this.data.amount, repair_content: content, repair_images: this.data.images });
       }
     }); },
     payDeposit() { if (this._active === false || this.data.busy) return; personal.clear(); wx.navigateTo({ url: `/pages/payment/payment/payment?orderId=${this.data.order.id}&type=prepay` }); },

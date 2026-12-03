@@ -179,7 +179,7 @@
             <input class="amount-input" placeholder="请输入工单费" value="{{updateAmount}}" bindinput="onUpdateAmountInput" type="digit" />
           </view>
           <view class="form-item">
-            <text class="form-label">服务内容：</text>
+            <text class="form-label">服务内容：（必填）</text>
             <textarea class="work-content-input" placeholder="填写服务内容" value="{{updateContent}}" bindinput="onUpdateContentInput" maxlength="500"></textarea>
           </view>
         </view>
@@ -234,7 +234,7 @@
         </view>
         <view wx:if="{{action === 'complete'}}" class="work-form">
           <view class="form-item">
-            <text class="form-label">服务内容：</text>
+            <text class="form-label">服务内容：（必填）</text>
             <textarea class="work-content-input" placeholder="请详细描述维修过程和结果" value="{{workContent}}" bindinput="onWorkContentInput" maxlength="500"></textarea>
           </view>
           <view class="form-item">

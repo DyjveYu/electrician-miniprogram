@@ -194,7 +194,7 @@
           />
           </view>
           <view class="form-item">
-            <text class="form-label">服务内容：</text>
+            <text class="form-label">服务内容：（必填）</text>
             <textarea
               class="work-content-input"
               placeholder="填写服务内容"
@@ -272,7 +272,7 @@
       <!-- 电工填写服务内容 -->
       <view wx:if="{{action === 'complete'}}" class="work-form">
         <view class="form-item">
-          <text class="form-label">服务内容：</text>
+          <text class="form-label">服务内容：（必填）</text>
           <textarea
             class="work-content-input"
             placeholder="请详细描述维修过程和结果"

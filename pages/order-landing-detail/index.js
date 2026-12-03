@@ -401,9 +401,8 @@ require('../../utils/visitCapture').register(Page, {
       method: 'POST',
       header: { 'Authorization': `Bearer ${app.globalData.token}` },
       data: {
-        workContent: this.data.workContent,
-        workImages: this.data.workImages,
-        finalAmount: parseFloat(this.data.finalAmount)
+        repair_content: this.data.workContent?.trim() || undefined,
+        repair_images: this.data.workImages
       },
       success: (res) => {
         this.setData({ completing: false });
@@ -518,7 +517,15 @@ require('../../utils/visitCapture').register(Page, {
     });
   },
 
+  getCompletionContent() {
+    return this.data.workContent?.trim() || this.data.order?.workContent?.trim() || '';
+  },
+
   validateCompleteForm() {
+    if (!this.getCompletionContent()) {
+      wx.showToast({ title: '请填写服务内容', icon: 'none' });
+      return false;
+    }
     const amountValue = parseFloat(this.data.finalAmount) || parseFloat(this.data.order?.final_amount) || parseFloat(this.data.order?.repairAmount);
     if (!amountValue || amountValue <= 0) {
       wx.showToast({ title: '请输入正确的金额', icon: 'none' });
@@ -532,8 +539,8 @@ require('../../utils/visitCapture').register(Page, {
   },
 
   validateUpdateForm() {
-    if (!this.data.updateContent.trim()) {
-      wx.showToast({ title: '请输入维修内容', icon: 'none' });
+    if (!this.data.updateContent?.trim()) {
+      wx.showToast({ title: '请填写服务内容', icon: 'none' });
       return false;
     }
     const amountValue = parseFloat(this.data.updateAmount);

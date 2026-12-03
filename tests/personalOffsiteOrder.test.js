@@ -310,3 +310,29 @@ test('completed order contact calls are blocked only for electricians across det
   }
   call(h.component('components/offsite-order/index.js').call, 'role');
 });
+
+test('onsite detail blocks blank service content and submits valid content using the existing API fields', () => {
+  for (const file of ['pages/order/detail/detail.js', 'pages/order-landing-detail/index.js']) {
+    const h = harness();
+    h.login('electrician');
+    const p = h.page(file);
+    p.setData({ orderId: '10', workContent: '  ', order: { workContent: '  ', repairAmount: 20 } });
+    p.completeOrder();
+    assert.equal(h.calls.toast.at(-1).title, '请填写服务内容');
+    assert.equal(h.calls.request.length, 0);
+    p.setData({ order: { workContent: '已修复并通电', repairAmount: 20 } });
+    p.completeOrder();
+    assert.equal(h.calls.request.length, 1);
+    assert.equal(h.calls.request[0].data.repair_content, undefined);
+  }
+});
+
+test('offsite fee and fixed-price delivery both reject blank service content', async () => {
+  for (const mode of ['fixed_deposit', 'fixed_price']) {
+    const { h, p } = widget('electrician', { pricing_mode: mode });
+    p.setData({ content: '  ' });
+    await p.quote();
+    assert.equal(h.calls.modal.at(-1).content, '请填写服务内容');
+    assert.equal(h.calls.request.length, 0);
+  }
+});
