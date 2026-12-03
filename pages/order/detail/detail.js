@@ -179,7 +179,7 @@ require('../../../utils/visitCapture').register(Page, {
             contactName: raw.contact_name || raw.contactName,
             ...contact,
             address: raw.service_address || raw.address,
-            addressDisplay: formatOrderAddress(raw),
+            addressDisplay: formatOrderAddress(raw, appRole === 'electrician' && normalizedStatus === 'pending'),
             images: Array.isArray(raw.images) ? raw.images.map(normalizeImageUrl) : [],
             workContent: raw.workContent || raw.repair_content || '',
             workImages: Array.isArray(raw.workImages) ? raw.workImages.map(normalizeImageUrl) : (Array.isArray(raw.repair_images) ? raw.repair_images.map(normalizeImageUrl) : []),

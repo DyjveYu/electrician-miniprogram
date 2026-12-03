@@ -50,3 +50,8 @@
   font-weight: 500;
   color: #1976d2;
 }
+
+.waiting-electrician-detail .main-action-btn.waiting-take-button {
+  font-size: calc(28rpx + 2px);
+  font-weight: 600;
+}

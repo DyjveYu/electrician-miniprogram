@@ -4,7 +4,7 @@
 <block wx:if="{{!order.isOffsite}}">
 
 <!--pages/order/detail/detail.wxml-->
-<view class="container {{!loading && actions.projectOwner(order, currentRole) ? 'with-project-billing-actions' : (!loading && actions.detail(order, currentRole) ? 'with-order-actions' : '')}}">
+<view class="container {{currentRole === 'electrician' && order.status === 'pending' ? 'waiting-electrician-detail' : ''}} {{!loading && actions.projectOwner(order, currentRole) ? 'with-project-billing-actions' : (!loading && actions.detail(order, currentRole) ? 'with-order-actions' : '')}}">
   <view wx:if="{{!loading && order}}" class="content-wrapper">
     <!-- 电工和用户双视角：订单状态 -->
     <view class="status-section card">
@@ -387,7 +387,7 @@
         <!-- 电工可见：接单按钮 -->
         <button
           wx:if="{{order.canAccept}}"
-          class="main-action-btn primary"
+          class="main-action-btn primary waiting-take-button"
           bindtap="acceptOrder"
           disabled="{{taking || takeBlocked || takeSucceeded}}"
           loading="{{taking}}"

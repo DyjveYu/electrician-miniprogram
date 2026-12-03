@@ -1,5 +1,5 @@
 <wxs module="actions" src="../../utils/orderBottomActions.wxs" />
-<view class="container offsite-page {{actions.offsite(order, role) ? 'with-order-actions' : ''}}" wx:if="{{order && order.isOffsite}}">
+<view class="container {{role === 'electrician' && order.status === 'pending' ? 'waiting-electrician-detail' : ''}} offsite-page {{actions.offsite(order, role) ? 'with-order-actions' : ''}}" wx:if="{{order && order.isOffsite}}">
   <view class="content-wrapper">
     <view class="status-section card">
       <view class="status-text">
@@ -102,7 +102,7 @@
   <view class="bottom-bar unified-actions" wx:if="{{actions.offsite(order, role)}}">
     <view class="bottom-content">
       <view class="action-area" wx:if="{{role === 'electrician' && order.status === 'pending' && order.offsite_finance}}">
-        <button class="main-action-btn primary {{busy ? 'disabled' : ''}}" bindtap="take" loading="{{busy}}" disabled="{{busy}}">{{busy ? '接单中…' : '接单'}}</button>
+        <button class="main-action-btn primary waiting-take-button {{busy ? 'disabled' : ''}}" bindtap="take" loading="{{busy}}" disabled="{{busy}}">{{busy ? '接单中…' : '接单'}}</button>
       </view>
       <view class="action-area" wx:if="{{(role === 'user' || role === 'enterprise') && order.offsite_finance}}">
         <button wx:if="{{order.status === 'pending_payment' || order.status === 'pending'}}" class="service-btn" bindtap="cancel" disabled="{{busy}}">取消订单</button>

@@ -5,7 +5,7 @@
 
 <!--pages/order-landing-detail/index.wxml-->
 <!-- 落地页订单详情（独立副本，不从详情页跳走） -->
-<view class="container {{!loading && actions.projectOwner(order, currentRole) ? 'with-project-billing-actions' : (!loading && actions.detail(order, currentRole) ? 'with-order-actions' : '')}}">
+<view class="container {{currentRole === 'electrician' && order.status === 'pending' ? 'waiting-electrician-detail' : ''}} {{!loading && actions.projectOwner(order, currentRole) ? 'with-project-billing-actions' : (!loading && actions.detail(order, currentRole) ? 'with-order-actions' : '')}}">
   <view wx:if="{{!loading && order}}" class="content-wrapper">
     <!-- 订单状态 + 刷新按钮 -->
     <view class="status-section card">
@@ -313,7 +313,7 @@
 
         <!-- 待接单 / 招募中 -->
         <block wx:if="{{order.status === 'pending' || order.status === 'recruiting' || order.status === 'full'}}">
-          <button wx:if="{{order.canAccept}}" class="main-action-btn primary" bindtap="acceptOrder" loading="{{taking}}" disabled="{{taking || takeBlocked || takeSucceeded}}">{{taking ? '接单中...' : (takeBlocked ? '请刷新订单' : (takeSucceeded ? '已接单' : '接单'))}}</button>
+          <button wx:if="{{order.canAccept}}" class="main-action-btn primary waiting-take-button" bindtap="acceptOrder" loading="{{taking}}" disabled="{{taking || takeBlocked || takeSucceeded}}">{{taking ? '接单中...' : (takeBlocked ? '请刷新订单' : (takeSucceeded ? '已接单' : '接单'))}}</button>
           <button wx:if="{{order.canWithdraw}}" class="main-action-btn danger" bindtap="withdrawOrder">退单</button>
           <button wx:if="{{order.canCancel && (currentRole === 'user' || currentRole === 'enterprise')}}" class="service-btn" bindtap="cancelOrder">
             <text class="service-text cancel-order-label">取消订单</text>

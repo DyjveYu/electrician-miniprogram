@@ -642,3 +642,12 @@
 .container .address-detail, .container .image-title,
 .container .offsite-address-detail { color: #666; }
 .container .value.amount:not(.display-money) { color: #f44336; }
+
+.waiting-electrician-detail .address-detail {
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
+}
+
+.waiting-electrician-detail .main-action-btn.waiting-take-button {
+  font-size: calc(28rpx + 2px);
+  font-weight: 600;
+}

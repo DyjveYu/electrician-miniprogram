@@ -1,7 +1,10 @@
 const municipality = /^(北京市|天津市|上海市|重庆市)(?:[\s,，]*\1)+/;
 const repeatedRegion = /^([\u4e00-\u9fff]{2,30}?(?:自治区|自治州|自治县|特别行政区|省|市|区|县|旗|盟))(?:[\s,，]*\1)+/;
 
-function formatOrderAddress(order) {
+// 历史快照没有结构化区划时，只处理起始位置完全重复的市区组合。
+const repeatedCityDistrict = /^([\u4e00-\u9fff]{2,14}?(?:省|自治区)[\s,，]*)?([\u4e00-\u9fff]{2,12}?市[\s,，]*[\u4e00-\u9fff]{1,12}?(?:区|县))(?:[\s,，]*\2)+/;
+
+function formatOrderAddress(order, removeRepeatedCityDistrict = false) {
   const address = order.address;
   const snapshot = order.service_address || (typeof address === 'string' ? address : '');
   if (typeof snapshot !== 'string' || !snapshot) return '';
@@ -36,7 +39,8 @@ function formatOrderAddress(order) {
     return prefix + detail;
   }
 
-  return snapshot.replace(municipality, '$1').replace(repeatedRegion, '$1');
+  const formatted = snapshot.replace(municipality, '$1').replace(repeatedRegion, '$1');
+  return removeRepeatedCityDistrict ? formatted.replace(repeatedCityDistrict, '$1$2') : formatted;
 }
 
 module.exports = { formatOrderAddress };
