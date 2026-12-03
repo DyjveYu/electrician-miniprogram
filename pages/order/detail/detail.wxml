@@ -142,15 +142,15 @@
         <text wx:else class="value">暂无号码</text>
       </view>
     </view>
-    <view wx:if="{{order.address || order.contactName || order.contactDisplay}}" class="section card detail-body-emphasis">
-      <view class="section-title">服务地址</view>
+    <view wx:if="{{order.addressDisplay || order.contactName || order.contactDisplay}}" class="section card detail-body-emphasis">
+      <view class="section-title">地址和电话</view>
       <view class="address-info">
         <view class="contact-row">
           <text class="contact-name">{{order.contactName}}</text>
           <text wx:if="{{order.contactPhone}}" class="contact-phone display-phone" data-phone="{{order.contactPhone}}" bindtap="makePhoneCall">{{order.contactDisplay}}</text>
           <text wx:elif="{{order.contactDisplay}}" class="contact-phone display-phone">{{order.contactDisplay}}</text>
         </view>
-        <view class="address-detail">{{order.address}}</view>
+        <view class="address-detail">{{order.addressDisplay}}</view>
       </view>
     </view>
 
