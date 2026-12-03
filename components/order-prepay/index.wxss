@@ -88,3 +88,27 @@ button { margin-top: 24rpx; font-size: 30rpx; border-radius: 18rpx; }
 .deferred-prepay-action::after {
   border: 0;
 }
+
+.onsite-prepay .prepay-agreement-row,
+.onsite-prepay .agreement-link,
+.onsite-prepay .agreement-choice {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.onsite-prepay .prepay-agreement-hint,
+.onsite-prepay .onsite-agreement-hint {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.onsite-prepay .onsite-fee-label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.onsite-prepay .onsite-fee-value.display-money {
+  font-size: 18px;
+  font-weight: 600;
+  color: #FF5500;
+}
