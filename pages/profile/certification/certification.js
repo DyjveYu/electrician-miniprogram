@@ -655,8 +655,10 @@ require('../../../utils/visitCapture').register(Page, {
       wx.showToast({ title: '请完善认证信息后再提交', icon: 'none' });
       return;
     }
+    const firstApplication = this.data.certificationStatus === 'none' && !reapply;
     this.setData({ submitting: true });
     wx.showLoading({ title: '提交认证中', mask: true });
+    let certification;
     try {
       const rows = [];
       for (const { license_type, certificate_number, start_date, end_date, localPhoto } of licenses) {
@@ -665,7 +667,7 @@ require('../../../utils/visitCapture').register(Page, {
         rows.push({ license_type, certificate_number, start_date, end_date, photo_draft });
       }
       const { baseUrl } = getApp().globalData;
-      const result = await new Promise((resolve, reject) => wx.request({
+      certification = await new Promise((resolve, reject) => wx.request({
         url: `${baseUrl}/electricians/certification${reapply ? '/reapply' : ''}`,
         method: reapply ? 'PUT' : 'POST',
         header: { Authorization: `Bearer ${this.session.token}` },
@@ -677,27 +679,40 @@ require('../../../utils/visitCapture').register(Page, {
           hourly_rate: Number(hourlyRate), daily_rate: Number(dailyRate)
         },
         success: res => {
-          if (res.data?.success && res.data.data) resolve(res.data);
+          if (res.data?.success && res.data.data) resolve(res.data.data);
           else reject(new Error(res.data?.message || '提交失败'));
         },
         fail: () => reject(new Error('网络请求失败，请重试'))
       }));
-      if (!this.isCurrent()) return;
-      this.setData({
-        mode: 'view', activeStep: 0, unlockedStep: 0, reapply: false,
-        certificationStatus: result.data.status,
-        rejectReason: result.data.reject_reason || '', idCardDraft: null
-      });
-      if (result.data.status === 'approved') wx.showToast({ title: '认证已通过', icon: 'success' });
-      this.loadCertificationInfo();
     } catch (error) {
       if (this.isCurrent()) wx.showModal({ title: '提交失败', content: error.message, showCancel: false });
+      return;
     } finally {
       if (this.isCurrent()) {
         wx.hideLoading();
         this.setData({ submitting: false });
       }
     }
+    if (!this.isCurrent()) return;
+    this.setData({
+      mode: 'view', activeStep: 0, unlockedStep: 0, reapply: false,
+      certificationStatus: certification.status,
+      rejectReason: certification.reject_reason || '', idCardDraft: null
+    });
+    const approved = certification.status === 'approved';
+    if (approved) wx.showToast({ title: '认证已通过', icon: 'success' });
+    if (firstApplication && approved) {
+      wx.switchTab({
+        url: '/pages/profile/profile/profile',
+        fail: () => {
+          if (!this.isCurrent()) return;
+          this.loadCertificationInfo();
+          wx.showModal({ title: '认证已通过', content: '请点击底部「我的」查看认证状态', showCancel: false });
+        }
+      });
+      return;
+    }
+    this.loadCertificationInfo();
   },
 
   editableValues() {
