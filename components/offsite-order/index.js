@@ -1,3 +1,4 @@
+const { isOrderContactCallRestricted } = require('../../utils/orderContactCall');
 const { handleDepositRequired } = require('../../utils/orderTakeFeedback');
 const flow = require('../../utils/offsiteOrder');
 const entry = require('../../utils/orderEntry');
@@ -12,7 +13,12 @@ Component({
     inputContent(e) { this.setData({ content: e.detail.value }); },
     inputComment(e) { this.setData({ comment: e.detail.value }); },
     inputRating(e) { this.setData({ rating: Number(e.detail.value) + 1 }); },
-    call(e) { const phone = e.currentTarget.dataset.phone; if (phone) wx.makePhoneCall({ phoneNumber: phone }); },
+    call(e) {
+      const { role, order } = this.data;
+      if (isOrderContactCallRestricted(role, order)) return;
+      const phone = e.currentTarget.dataset.phone;
+      if (phone) wx.makePhoneCall({ phoneNumber: phone });
+    },
     previewImage(e) {
       const { src, urls } = e.currentTarget.dataset;
       if (src && Array.isArray(urls) && urls.length) wx.previewImage({ current: src, urls });

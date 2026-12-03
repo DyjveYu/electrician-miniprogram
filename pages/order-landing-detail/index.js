@@ -1,3 +1,4 @@
+const { isOrderContactCallRestricted } = require('../../utils/orderContactCall');
 const { formatOrderAddress } = require('../../utils/orderAddressDisplay');
 const orderEntry = require('../../utils/orderEntry');
 const enterpriseSession = require('../../utils/enterpriseSession');
@@ -178,6 +179,7 @@ require('../../utils/visitCapture').register(Page, {
             order: {
               ...order,
               status: normalizedStatus,
+              contactCallRestricted: isOrderContactCallRestricted(appRole, order),
               statusText: getOrderStatusText(normalizedStatus),
               installFee,
               ...flags
@@ -243,7 +245,10 @@ require('../../utils/visitCapture').register(Page, {
   },
 
   makePhoneCall(e) {
+    const { currentRole, order } = this.data;
+    if (isOrderContactCallRestricted(currentRole, order)) return;
     const phone = e.currentTarget.dataset.phone;
+    if (!phone) return;
     wx.makePhoneCall({ phoneNumber: phone });
   },
 

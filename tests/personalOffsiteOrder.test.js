@@ -287,3 +287,26 @@ test('offsite take routes deposit rejection to the deposit page without refreshi
   prompt.success({ confirm: true });
   assert.equal(h.calls.navigate.at(-1).url, '/pages/profile/deposit/deposit');
 });
+
+test('completed order contact calls are blocked only for electricians across detail entry points', () => {
+  const h = harness();
+  h.login('electrician');
+  const called = [];
+  h.wx.makePhoneCall = ({ phoneNumber }) => called.push(phoneNumber);
+  const event = { currentTarget: { dataset: { phone: '13900000111' } } };
+  const call = (handler, roleKey) => {
+    for (const status of ['completed_settled', 'completed_unsettle', 'settled', 'fixed_price_wait']) {
+      handler.call({ data: { [roleKey]: 'electrician', order: { status } } }, event);
+    }
+    assert.equal(called.length, 0);
+    for (const status of ['in_progress', 'pending_review', 'fixed_price_delivered']) {
+      handler.call({ data: { [roleKey]: 'electrician', order: { status } } }, event);
+    }
+    handler.call({ data: { [roleKey]: 'user', order: { status: 'completed_settled' } } }, event);
+    assert.deepEqual(called.splice(0), Array(4).fill('13900000111'));
+  };
+  for (const file of ['pages/order/detail/detail.js', 'pages/order-landing-detail/index.js']) {
+    call(h.page(file).makePhoneCall, 'currentRole');
+  }
+  call(h.component('components/offsite-order/index.js').call, 'role');
+});

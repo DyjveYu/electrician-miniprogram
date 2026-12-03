@@ -132,7 +132,8 @@
     <view wx:if="{{currentRole === 'electrician' && order.showOrderUserPhone}}" class="section card">
       <view class="info-row">
         <text class="label">下单人电话</text>
-        <text wx:if="{{order.orderUserPhone}}" class="value contact-phone display-phone" data-phone="{{order.orderUserPhone}}" bindtap="makePhoneCall">{{order.orderUserPhone}}</text>
+        <text wx:if="{{order.orderUserPhone && !order.contactCallRestricted}}" class="value contact-phone display-phone" data-phone="{{order.orderUserPhone}}" bindtap="makePhoneCall">{{order.orderUserPhone}}</text>
+        <text wx:elif="{{order.orderUserPhone}}" class="value contact-phone display-phone">{{order.orderUserPhone}}</text>
         <text wx:else class="value">暂无号码</text>
       </view>
     </view>
@@ -141,7 +142,7 @@
       <view class="address-info">
         <view class="contact-row">
           <text class="contact-name">{{order.contactName}}</text>
-          <text wx:if="{{order.contactPhone}}" class="contact-phone display-phone" data-phone="{{order.contactPhone}}" bindtap="makePhoneCall">{{order.contactDisplay}}</text>
+          <text wx:if="{{order.contactPhone && !order.contactCallRestricted}}" class="contact-phone display-phone" data-phone="{{order.contactPhone}}" bindtap="makePhoneCall">{{order.contactDisplay}}</text>
           <text wx:elif="{{order.contactDisplay}}" class="contact-phone display-phone">{{order.contactDisplay}}</text>
         </view>
         <view class="address-detail">{{order.addressDisplay}}</view>
