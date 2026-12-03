@@ -159,6 +159,7 @@ require('../../utils/visitCapture').register(Page, {
             projStartTimeShort: raw.projStartTime ? this.formatShortTime(raw.projStartTime) : '',
             projEndTimeShort: raw.projEndTime ? this.formatShortTime(raw.projEndTime) : '',
             projActualAmount: raw.projTotalAmount ? (Number(raw.projTotalAmount) * 0.85).toFixed(2) : null,
+            detailOrderTypeText: personalOrder.detailTypeName(raw, !personalOrder.labels(raw).isNewEnterprise && (raw.service_mode === 'off_site' || (appRole !== 'electrician' && !(appRole === 'enterprise' && (raw.projRequiredCount || raw.proj_required_count))))),
             orderTypeText: personalOrder.labels(raw).orderTypeText
           };
           delete order.order_user_phone;

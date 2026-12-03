@@ -192,6 +192,7 @@ require('../../../utils/visitCapture').register(Page, {
             // 多日工程：实际到账金额（扣除15%平台费）
             projActualAmount: raw.projTotalAmount ? (Number(raw.projTotalAmount) * 0.85).toFixed(2) : null,
             // 工单类型中文映射
+            detailOrderTypeText: personalOrder.detailTypeName(raw, !personalOrder.labels(raw).isNewEnterprise && (raw.service_mode === 'off_site' || ((appRole !== 'electrician' || raw.order_type === 'personal_quick') && !(appRole === 'enterprise' && (raw.projRequiredCount || raw.proj_required_count))))),
             orderTypeText: personalOrder.labels(raw).orderTypeText
           };
           delete order.order_user_phone;

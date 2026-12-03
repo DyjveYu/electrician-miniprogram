@@ -13,6 +13,17 @@ function isExplicit(order) {
 function isEnterpriseOnsite(order) {
   return order?.order_type === 'enterprise_quick' && order.service_mode === 'on_site';
 }
+function detailTypeName(order, showElectricity) {
+  const identity = ({ personal_quick: '个人', enterprise_quick: '企业', enterprise_project: '企业' })[order.order_type || order.orderType];
+  if (!identity) return typeName(order);
+
+  const service = order.service_mode === 'off_site' ? '不上门' : '上门';
+  const electricity = showElectricity
+    ? ({ residential: '居民', industrial: '工商业' })[order.electricity_type] || ''
+    : '';
+  return identity + service + electricity;
+}
+
 function labels(order) {
   const onsitePrepay = order.is_order_owner === true && isEnterpriseOnsite(order) && order.status === 'pending_payment' && !order.has_paid_prepay;
   const phone = order.contact_phone;
@@ -49,4 +60,4 @@ function consume(app, id) {
   return !!value?.key && value.key === orderEntry.key(app) && value.id === String(id) && (value.choice || true);
 }
 function clear() { pending = null; }
-module.exports = { isExplicit, isEnterpriseOnsite, typeName, labels, grant, consume, clear };
+module.exports = { isExplicit, isEnterpriseOnsite, typeName, detailTypeName, labels, grant, consume, clear };

@@ -10,15 +10,17 @@
     <view class="section card">
       <view class="section-title">订单信息</view>
       <view class="info-row"><text class="label">订单号：</text><text class="value">{{order.orderNumber || order.order_no}}</text></view>
-      <view class="info-row"><text class="label">工单类型：</text><text class="value">{{order.orderTypeText}}</text></view>
+      <view class="info-row"><text class="label">服务需求：</text><text class="value offsite-content">{{order.description}}</text></view>
       <view class="info-row"><text class="label">服务方式：</text><text class="value">不上门服务</text></view>
       <view class="info-row"><text class="label">所需资质：</text><text class="value">{{order.requiredCertName}}</text></view>
       <view class="info-row" wx:if="{{order.electricityTypeName}}"><text class="label">用电类型：</text><text class="value">{{order.electricityTypeName}}</text></view>
-      <view class="info-row"><text class="label">服务内容：</text><text class="value offsite-content">{{order.description}}</text></view>
       <view class="image-list" wx:if="{{order.images.length}}">
         <image class="image-item" wx:for="{{order.images}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-src="{{item}}" data-urls="{{order.images}}" bindtap="previewImage" />
       </view>
-      <view class="info-row offsite-created" wx:if="{{order.createTime}}"><text class="label">创建时间：</text><text class="value">{{order.createTime}}</text></view>
+      <view wx:if="{{order.offsite_finance && !order.isFixedPrice}}" class="info-row"><text class="label">不上门押金：</text><text class="value amount"><text class="display-money">¥200.00</text> <text class="offsite-payment-note">{{order.offsite_finance.depositPaid ? '已支付' : '待支付'}}</text></text></view>
+      <view wx:if="{{order.offsite_finance}}" class="info-row"><text class="label">{{order.isFixedPrice ? "不上门预付款" : "另付工费"}}：</text><text class="value amount"><text class="display-money" wx:if="{{order.offsite_finance.feeAmount > 0}}">{{order.offsiteFeeName}}元</text><text wx:else>{{order.offsiteFeeName}}</text></text></view>
+      <view class="info-row offsite-created" wx:if="{{order.createTime}}"><text class="label">下单时间：</text><text class="value">{{order.createTime}}</text></view>
+      <view class="info-row"><text class="label">订单类型：</text><text class="value">{{order.detailOrderTypeText}}</text></view>
     </view>
 
     <view class="section card" wx:if="{{role === 'electrician' && order.showOrderUserPhone}}">
@@ -29,14 +31,14 @@
       </view>
     </view>
 
-    <view class="section card" wx:if="{{order.ownerContactPhone || (role === 'electrician' && order.showOrderUserPhone && order.contactDisplay)}}">
+    <view class="section card detail-body-emphasis" wx:if="{{order.ownerContactPhone || (role === 'electrician' && order.showOrderUserPhone && order.contactDisplay)}}">
       <view class="section-title">服务地址</view>
       <view class="contact-row">
         <text class="contact-name">{{order.contactName}}</text>
         <text wx:if="{{order.contactPhone}}" class="contact-phone display-phone" data-phone="{{order.contactPhone}}" bindtap="call">{{order.contactDisplay}}</text>
         <text wx:else class="contact-phone display-phone">{{order.contactDisplay}}</text>
       </view>
-      <view wx:if="{{order.address}}">{{order.address}}</view>
+      <view wx:if="{{order.address}}" class="offsite-address-detail">{{order.address}}</view>
     </view>
 
     <view class="section card" wx:if="{{(role === 'user' || role === 'enterprise') && order.electrician.id}}">
@@ -50,9 +52,7 @@
     <block wx:if="{{order.offsite_finance}}">
       <view class="section card">
         <view class="section-title">{{order.isFixedPrice ? "一口价工费" : "费用与押金"}}</view>
-        <view wx:if="{{!order.isFixedPrice}}" class="info-row"><text class="label">订单押金：</text><text class="value amount"><text class="display-money">¥200.00</text> <text class="offsite-payment-note">{{order.offsite_finance.depositPaid ? '已支付' : '待支付'}}</text></text></view>
-        <view wx:if="{{!order.isFixedPrice || order.offsite_finance.refundState !== 'not_due'}}" class="info-row"><text class="label">原路退款：</text><text class="value">{{order.offsiteRefundName}}</text></view>
-        <view class="info-row"><text class="label">{{order.isFixedPrice ? "约定总价" : "另付工费"}}：</text><text class="value amount"><text class="display-money" wx:if="{{order.offsite_finance.feeAmount > 0}}">{{order.offsiteFeeName}}元</text><text wx:else>{{order.offsiteFeeName}}</text></text></view>
+        <view wx:if="{{!order.isFixedPrice || order.offsite_finance.refundState !== 'not_due'}}" class="info-row detail-body-emphasis"><text class="label">原路退款：</text><text class="value">{{order.offsiteRefundName}}</text></view>
         <view class="info-row"><text class="label">工费支付：</text><text class="value">{{order.offsite_finance.feePaymentReview ? '原工费已收，需核对' : (order.offsite_finance.feePaid ? '已支付' : '待确认／支付')}}</text></view>
         <view class="info-row" wx:if="{{role === 'electrician'}}"><text class="label">电工应得：</text><text class="value amount"><text class="display-money" wx:if="{{order.offsite_finance.feeAmount > 0}}">{{order.offsiteElectricianName}}元</text><text wx:else>{{order.offsiteElectricianName}}</text></text></view>
         <view class="info-row" wx:if="{{role === 'electrician'}}"><text class="label">结算进度：</text><text class="value">{{order.offsiteSettlementName}}</text></view>

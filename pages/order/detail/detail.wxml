@@ -22,9 +22,9 @@
         <text class="label">订单号：</text>
         <text class="value">{{order.orderNumber}}</text>
       </view>
-      <view class="info-row" wx:if="{{order.orderTypeText}}">
-        <text class="label">工单类型：</text>
-        <text class="value">{{order.orderTypeText}}</text>
+      <view class="info-row">
+        <text class="label">服务需求：</text>
+        <text class="value">{{order.description}}</text>
       </view>
       <!-- 服务类型：企业端多日工程/电工不展示 -->
       <view class="info-row" wx:if="{{currentRole !== 'electrician' && !(currentRole === 'enterprise' && order.projRequiredCount)}}">
@@ -39,10 +39,6 @@
       <view class="info-row" wx:if="{{!order.isNewEnterprise && (currentRole !== 'electrician' || order.order_type === 'personal_quick') && order.electricityTypeName && !(currentRole === 'enterprise' && order.projRequiredCount)}}">
         <text class="label">用电类型：</text>
         <text class="value">{{order.electricityTypeName}}</text>
-      </view>
-      <view class="info-row">
-        <text class="label">问题描述</text>
-        <text class="value">{{order.description}}</text>
       </view>
       <!-- 问题图片 -->
       <view class="images" wx:if="{{order.images && order.images.length > 0}}">
@@ -60,10 +56,6 @@
           ></image>
         </view>
       </view>
-      <view class="info-row">
-        <text class="label">创建时间：</text>
-        <text class="value">{{order.createTime}}</text>
-      </view>
       <!-- 金额展示：根据状态显示 -->
       <block wx:if="{{(order.status === 'in_progress' || order.status === 'pending_review' || order.status === 'completed_settled') && order.installFee && !(currentRole === 'electrician' && order.projRequiredCount)}}">
         <view class="info-row">
@@ -74,11 +66,19 @@
       <!-- 预付款：企业端多日工程/电工不展示 -->
       <block wx:elif="{{currentRole !== 'electrician' && order.amount && order.status !== 'cancelled' && order.status !== 'closed' && !(currentRole === 'enterprise' && order.projRequiredCount)}}">
         <view class="info-row">
-          <text class="label">预付款：</text>
+          <text class="label">{{order.projRequiredCount ? '预付款' : '上门费'}}：</text>
           <text class="value amount display-money">{{order.amount}}元</text>
         </view>
       </block>
 
+      <view class="info-row">
+        <text class="label">下单时间：</text>
+        <text class="value">{{order.createTime}}</text>
+      </view>
+      <view class="info-row" wx:if="{{order.detailOrderTypeText}}">
+        <text class="label">订单类型：</text>
+        <text class="value">{{order.detailOrderTypeText}}</text>
+      </view>
     </view>
 
     <!-- 多日工程专属信息 -->
@@ -142,7 +142,7 @@
         <text wx:else class="value">暂无号码</text>
       </view>
     </view>
-    <view wx:if="{{order.address || order.contactName || order.contactDisplay}}" class="section card">
+    <view wx:if="{{order.address || order.contactName || order.contactDisplay}}" class="section card detail-body-emphasis">
       <view class="section-title">服务地址</view>
       <view class="address-info">
         <view class="contact-row">
@@ -174,7 +174,7 @@
 
 
     <!-- 电工视角：维修明细（已接单/待支付维修费） -->
-    <view class="section card" wx:if="{{(order.status === 'accepted' || order.status === 'pending_repair_payment') && !(currentRole === 'electrician' && order.projRequiredCount)}}">
+    <view class="section card detail-body-emphasis" wx:if="{{(order.status === 'accepted' || order.status === 'pending_repair_payment') && !(currentRole === 'electrician' && order.projRequiredCount)}}">
       <view class="section-title">维修明细</view>
             <view class="info-row" wx:if="{{order.amount}}">
         <text class="label">{{order.prepayLabel || '预付款'}}：</text>
@@ -218,7 +218,7 @@
 
     <!-- 电工和用户双视角：维修内容（进行中/待评价/已完成/待支付/已结算/多日工程招募/满员/评价中） -->
     <!-- 维修明细：电工或企业查看多日工程时不显示（工程信息卡片已包含） -->
-    <view class="section card" wx:if="{{(order.status === 'in_progress' || order.status === 'pending_review' || order.status === 'completed_settled' || order.status === 'pending_payment' || order.status === 'settled' || order.status === 'recruiting' || order.status === 'full' || order.status === 'reviewing') && !((currentRole === 'electrician' || currentRole === 'enterprise') && order.projRequiredCount)}}">
+    <view class="section card detail-body-emphasis" wx:if="{{(order.status === 'in_progress' || order.status === 'pending_review' || order.status === 'completed_settled' || order.status === 'pending_payment' || order.status === 'settled' || order.status === 'recruiting' || order.status === 'full' || order.status === 'reviewing') && !((currentRole === 'electrician' || currentRole === 'enterprise') && order.projRequiredCount)}}">
       <view class="section-title">维修明细</view>
       <!-- 多日工程：展示电工费用明细 -->
       <block wx:if="{{order.projRequiredCount}}">

@@ -43,7 +43,7 @@
 }
 
 .status-desc {
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
   color: #666;
 }
 
@@ -78,7 +78,7 @@
   display: flex;
   align-items: center;
   margin-bottom: 20rpx;
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
 }
 
 .info-row:last-child {
@@ -99,7 +99,7 @@
 .value.amount {
   color: #f44336;
   font-weight: 600;
-  font-size: 32rpx;
+  font-size: calc(32rpx + var(--detail-body-increase, 1px));
 }
 
 .images, .work-images-display {
@@ -107,7 +107,7 @@
 }
 
 .image-title {
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
   color: #666;
   margin-bottom: 15rpx;
 }
@@ -138,19 +138,19 @@
 }
 
 .contact-name {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   font-weight: 600;
   color: #333;
   margin-right: 30rpx;
 }
 
 .contact-phone {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #1976d2;
 }
 
 .address-detail {
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
   color: #666;
   line-height: 1.4;
 }
@@ -176,18 +176,18 @@
 }
 
 .electrician-name {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   font-weight: 600;
   color: #333;
 }
 
 .electrician-phone {
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
   color: #1976d2;
 }
 
 .electrician-rating {
-  font-size: 24rpx;
+  font-size: calc(24rpx + var(--detail-body-increase, 1px));
   color: #666;
 }
 
@@ -202,13 +202,13 @@
 
 .form-label {
   display: block;
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #333;
   margin-bottom: 15rpx;
 }
 
 .form-value {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #333;
   line-height: 1.6;
   white-space: pre-line;
@@ -220,7 +220,7 @@
   padding: 20rpx;
   border: 2rpx solid #e0e0e0;
   border-radius: 8rpx;
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   line-height: 1.5;
   background-color: #fafafa;
   box-sizing: border-box;
@@ -278,7 +278,7 @@
 
 
 .amount-unit {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #666;
 }
 
@@ -290,7 +290,7 @@
 }
 
 .work-text {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #333;
   line-height: 1.6;
 }
@@ -299,7 +299,7 @@
   text-align: center;
   padding: 40rpx 0;
   color: #999;
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
 }
 
 .timeline {
@@ -337,13 +337,13 @@
 }
 
 .timeline-title {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #333;
   margin-bottom: 8rpx;
 }
 
 .timeline-time {
-  font-size: 24rpx;
+  font-size: calc(24rpx + var(--detail-body-increase, 1px));
   color: #999;
 }
 
@@ -389,7 +389,7 @@
 }
 
 .service-text {
-  font-size: 22rpx;
+  font-size: calc(22rpx + var(--detail-body-increase, 1px));
   color: #666;
 }
 
@@ -397,13 +397,13 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  font-size: 24rpx;
+  font-size: calc(24rpx + var(--detail-body-increase, 1px));
   color: #333;
   margin-left: 16rpx;
 }
 
 .electrician-label {
-  font-size: 24rpx;
+  font-size: calc(24rpx + var(--detail-body-increase, 1px));
   color: #666;
 }
 
@@ -488,7 +488,7 @@
 
 .electrician-contact-text {
   white-space: nowrap;
-  font-size: 22rpx;
+  font-size: calc(22rpx + var(--detail-body-increase, 1px));
   color: #666;
 }
 
@@ -503,7 +503,7 @@
 }
 
 .star {
-  font-size: 55rpx;
+  font-size: calc(55rpx + var(--detail-body-increase, 1px));
   color: #ccc;
 }
 
@@ -517,7 +517,7 @@
   border: 2rpx solid #e0e0e0;
   border-radius: 12rpx;
   padding: 20rpx;
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #333;
   box-sizing: border-box;
   background-color: #fff;
@@ -531,7 +531,7 @@
 }
 
 .review-label {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #333;
   font-weight: 600;
   margin-bottom: 10rpx;
@@ -543,7 +543,7 @@
 
 .review-text {
   margin-top: 12rpx;
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
   color: #333;
   line-height: 1.6;
 }
@@ -563,7 +563,7 @@
 }
 
 .empty-text {
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #999;
 }
 
@@ -572,7 +572,7 @@
   align-items: center;
   justify-content: center;
   padding: 100rpx 0;
-  font-size: 28rpx;
+  font-size: calc(28rpx + var(--detail-body-increase, 1px));
   color: #999;
 }
 
@@ -595,13 +595,13 @@
 }
 
 .electrician-name {
-  font-size: 30rpx;
+  font-size: calc(30rpx + var(--detail-body-increase, 1px));
   font-weight: 500;
   color: #333;
 }
 
 .electrician-workno {
-  font-size: 24rpx;
+  font-size: calc(24rpx + var(--detail-body-increase, 1px));
   color: #999;
 }
 
@@ -628,7 +628,16 @@
 }
 
 .hint-text {
-  font-size: 26rpx;
+  font-size: calc(26rpx + var(--detail-body-increase, 1px));
   color: #e65100;
   line-height: 1.6;
 }
+
+.detail-body-emphasis { --detail-body-increase: 2px; }
+.container .section-title, .container .status-title,
+.container .info-row .value:not(.amount):not(.display-phone),
+.container .contact-name { color: #333; }
+.container .info-row .label, .container .status-desc,
+.container .address-detail, .container .image-title,
+.container .offsite-address-detail { color: #666; }
+.container .value.amount:not(.display-money) { color: #f44336; }
