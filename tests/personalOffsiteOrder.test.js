@@ -208,14 +208,14 @@ test('presentation separates returned deposit from paid fee and zero platform-do
     const text=fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');assert.ok(text.includes('<offsite-order'));assert.ok(text.includes('!order.isOffsite'));
   }
 });
-test('my orders distinguishes offsite personal orders while preserving onsite and enterprise names',()=>{
+test('my orders combines identity, service mode and applicable electricity type',()=>{
   const h=harness();h.login('user');h.app.globalData.currentRole='user';
   const p=h.page('pages/order/list/list.js');p.loadOrders();
-  h.respond(0,{list:[order({status:'pending'}),order({id:11,service_mode:'on_site',pricing_mode:null}),
+  h.respond(0,{list:[order({status:'pending'}),order({id:11,service_mode:'on_site',pricing_mode:null,electricity_type:'residential'}),
     {id:12,order_type:'enterprise_quick',status:'pending'},{id:13,order_type:'enterprise_project',status:'recruiting'}]});
   const names=Object.fromEntries(p.data.orders.map(item=>[item.id,item.orderTypeText]));
-  assert.equal(names[10],'个人不上门订单');assert.equal(names[11],'个人快修订单');
-  assert.equal(names[12],'企业快修订单');assert.equal(names[13],'企业多日工程');
+  assert.equal(names[10],'个人+不上门');assert.equal(names[11],'个人+上门+居民');
+  assert.equal(names[12],'企业+上门');assert.equal(names[13],'企业+上门');
 });
 for(const file of ['pages/order/detail/detail.js','pages/order-landing-detail/index.js']) {
   test(file+' keeps the offsite name and service stage when normalizing detail response',()=>{

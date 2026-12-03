@@ -133,8 +133,8 @@ require('../../../utils/visitCapture').register(Page, {
               orderNumber: o.orderNumber || o.order_no,
               createTime: this.formatOrderTime(o.createTime || o.created_at),
               serviceTypeName: o.title || o.serviceTypeName || (o.serviceType && o.serviceType.name) || '未知服务',
-              orderTypeText: this.getOrderTypeText(o),
               ...personalOrder.labels(o),
+              orderTypeText: this.getOrderTypeText(o),
               // 确保有更新时间字段用于排序
               updatedAt: o.updated_at || o.updatedAt || o.updateTime || o.created_at || o.createTime,
               totalAmount: o.service_mode === 'off_site' ? (Number(o.offsite_finance?.feeAmount || (isProject ? (o.project_price_estimate?.total ?? o.final_amount) : 0)) > 0 ? Number(o.offsite_finance?.feeAmount || o.project_price_estimate?.total || o.final_amount).toFixed(2) : null) : totalAmount,
@@ -324,8 +324,16 @@ require('../../../utils/visitCapture').register(Page, {
   },
 
   // 工单类型映射（同详情页 getOrderTypeText）
-  getOrderTypeText(orderType) {
-    return personalOrder.typeName(orderType);
+  getOrderTypeText(order) {
+    const type = order.order_type || order.orderType;
+    const identity = ({ personal_quick: '个人', enterprise_quick: '企业', enterprise_project: '企业' })[type];
+    if (!identity) return personalOrder.typeName(order);
+
+    const service = order.service_mode === 'off_site' ? '不上门' : '上门';
+    const electricity = identity === '企业' && personalOrder.isExplicit(order)
+      ? ''
+      : ({ residential: '居民', industrial: '工商业' })[order.electricity_type];
+    return [identity, service, electricity].filter(Boolean).join('+');
   },
 
   // 格式化相对时间（保留原方法，可能其他地方用到）

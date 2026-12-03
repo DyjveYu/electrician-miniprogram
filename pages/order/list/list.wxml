@@ -20,24 +20,12 @@
       <!-- 订单信息 -->
       <view class="order-info-list">
         <view class="info-item">
-          <text class="info-label">订单编号:</text>
+          <text class="info-label">订单号：</text>
           <text class="info-value">{{item.orderNumber || item.order_no}}</text>
         </view>
-        <view class="info-item" wx:if="{{item.orderTypeText}}">
-          <text class="info-label">订单类型:</text>
-          <text class="info-value">{{item.orderTypeText}}</text>
-        </view>
-        <view class="info-item" wx:if="{{!item.isNewEnterprise}}">
-          <text class="info-label">用电类型:</text>
-          <text class="info-value">{{item.electricityTypeName || '未记录'}}</text>
-        </view>
         <view class="info-item">
-          <text class="info-label">故障描述:</text>
+          <text class="info-label">服务需求：</text>
           <text class="info-value description">{{item.description}}</text>
-        </view>
-        <view class="info-item">
-          <text class="info-label">下单时间:</text>
-          <text class="info-value">{{item.createTime || item.created_at}}</text>
         </view>
         <!-- 企业多日工程：显示工单总费用（同详情页逻辑） -->
         <view class="info-item" wx:if="{{item.order_type === 'enterprise_project' && item.totalAmount && item.status !== 'cancelled' && item.status !== 'closed'}}">
@@ -49,7 +37,7 @@
         <!-- 非多日工程：按原逻辑显示预付款/维修款 -->
         <block wx:if="{{!item.isOffsite && item.order_type !== 'enterprise_project'}}">
           <view class="info-item" wx:if="{{item.has_paid_prepay && item.status !== 'cancelled' && item.status !== 'closed'}}">
-            <text class="info-label">预付款:</text>
+            <text class="info-label">上门费：</text>
             <text class="info-value price display-money">{{item.prepay_amount}}元</text>
           </view>
           <view class="info-item" wx:if="{{item.has_paid_repair}}">
@@ -57,6 +45,14 @@
             <text class="info-value price display-money">{{item.final_amount}}元</text>
           </view>
         </block>
+        <view class="info-item">
+          <text class="info-label">下单时间：</text>
+          <text class="info-value">{{item.createTime || item.created_at}}</text>
+        </view>
+        <view class="info-item" wx:if="{{item.orderTypeText}}">
+          <text class="info-label">订单类型：</text>
+          <text class="info-value">{{item.orderTypeText}}</text>
+        </view>
       </view>
 
     </view>
