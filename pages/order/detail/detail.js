@@ -192,7 +192,7 @@ require('../../../utils/visitCapture').register(Page, {
             // 多日工程：格式化工程时间（YYYY-MM-DD HH:mm）
             projStartTimeShort: raw.projStartTime ? this.formatShortTime(raw.projStartTime) : '',
             projEndTimeShort: raw.projEndTime ? this.formatShortTime(raw.projEndTime) : '',
-            // 多日工程：实际到账金额（扣除15%平台费）
+            // 多日工程：实际到账金额
             projActualAmount: raw.projTotalAmount ? (Number(raw.projTotalAmount) * 0.85).toFixed(2) : null,
             // 工单类型中文映射
             detailOrderTypeText: personalOrder.detailTypeName(raw, !personalOrder.labels(raw).isNewEnterprise && (raw.service_mode === 'off_site' || ((appRole !== 'electrician' || raw.order_type === 'personal_quick') && !(appRole === 'enterprise' && (raw.projRequiredCount || raw.proj_required_count))))),
@@ -1027,7 +1027,7 @@ require('../../../utils/visitCapture').register(Page, {
       if (data && data.is_qualified && !data.is_referrer) {
         wx.showModal({
           title: '成为推荐达人',
-          content: '恭喜您已达到推荐达人条件！分享给好友下单可获得 3% 的佣金奖励。立即开通？',
+          content: '恭喜您已达到推荐达人条件！好友通过分享链接下单且符合条件时，您可获得佣金奖励。立即开通？',
           confirmText: '立即开通',
           cancelText: '稍后再说',
           success: (modalRes) => {

@@ -61,7 +61,7 @@ Component({
         return;
       }
       if (!/^\d+(\.\d{1,2})?$/.test(this.data.amount) || Number(this.data.amount) < .01 || Number(this.data.amount) > 99999999.99) throw new Error('工费为0.01至99,999,999.99元，最多两位小数');
-      if (await this.confirm(`已完成服务，提交工费${this.data.amount}元（含15%平台费），等待用户另行支付？`)) {
+      if (await this.confirm(`已完成服务，提交工费${this.data.amount}元，等待用户另行支付？`)) {
         await flow.request('POST', `/orders/${this.data.order.id}/offsite/quote`, { amount: this.data.amount, repair_content: content, repair_images: this.data.images });
       }
     }); },
@@ -69,7 +69,7 @@ Component({
     removeImage(e) { if (!this.data.busy) this.setData({ images: this.data.images.filter((_, index) => index !== Number(e.currentTarget.dataset.index)) }); },
     payFee() { return this.run(async current => {
       const order = this.data.order, revision = order.offsite_finance?.feeRevision;
-      if (!await this.confirm(`确认服务内容和工费${order.offsiteFeeName}元（含15%平台费）？工费另付，200元押金随后全额退回。`)) return;
+      if (!await this.confirm(`确认服务内容和工费${order.offsiteFeeName}元？工费另付，200元押金随后全额退回。`)) return;
       await flow.request('POST', `/orders/${order.id}/offsite/confirm-fee`, { fee_revision: revision });
       if (current()) wx.navigateTo({ url: `/pages/payment/payment/payment?orderId=${order.id}&type=repair` });
     }); },

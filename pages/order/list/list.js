@@ -116,7 +116,7 @@ require('../../../utils/visitCapture').register(Page, {
 
             let totalAmount = null;
             if (isProject && o.proj_total_amount) {
-              // 多日工程：企业和电工看到实际到账金额（扣除15%平台费），同详情页
+              // 多日工程：企业和电工看到实际到账金额，同详情页
               totalAmount = (appRole === 'enterprise' || appRole === 'electrician') ? (Number(o.proj_total_amount) * 0.85).toFixed(2) : Number(o.proj_total_amount).toFixed(2);
             } else if (['in_progress', 'pending_review', 'completed_settled', 'pending_repair_payment'].includes(orderStatus) && (prepay > 0 || repair > 0)) {
               // 维修安装费合计：预付款 + 维修款，同详情页 installFee

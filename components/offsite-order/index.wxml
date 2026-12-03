@@ -57,7 +57,7 @@
         <view class="info-row"><text class="label">工费支付：</text><text class="value">{{order.offsite_finance.feePaymentReview ? '原工费已收，需核对' : (order.offsite_finance.feePaid ? '已支付' : '待确认／支付')}}</text></view>
         <view class="info-row" wx:if="{{role === 'electrician'}}"><text class="label">电工应得：</text><text class="value amount"><text class="display-money" wx:if="{{order.offsite_finance.feeAmount > 0}}">{{order.offsiteElectricianName}}元</text><text wx:else>{{order.offsiteElectricianName}}</text></text></view>
         <view class="info-row" wx:if="{{role === 'electrician'}}"><text class="label">结算进度：</text><text class="value">{{order.offsiteSettlementName}}</text></view>
-        <view wx:if="{{!order.isFixedPrice}}" class="offsite-notice"><text wx:if="{{role === 'electrician'}}">工费含15%平台使用费，电工获得85%。</text><text class="display-money">200元</text>订单押金不抵扣工费，服务完成并另付工费后，押金全额原路退回。</view>
+        <view wx:if="{{!order.isFixedPrice}}" class="offsite-notice"><text class="display-money">200元</text>订单押金不抵扣工费，服务完成并另付工费后，押金全额原路退回。</view>
         <view wx:if="{{order.offsite_finance.feePaymentReview}}" class="offsite-notice warning">原支付已收<text class="display-money">¥{{order.offsite_finance.feeActualPaidAmount}}</text>，当前版本或状态需平台核对，请勿再次支付。</view>
         <view wx:if="{{order.offsite_finance.depositReviewRequired}}" class="offsite-notice warning">订单押金已收，订单状态需平台核对，请勿再次支付。</view>
         <view wx:if="{{order.status === 'pending_deposit_refund'}}" class="offsite-notice">五星评价已记录，待押金真实退回并满足五星后24小时等待条件后可结算。</view>
@@ -76,7 +76,7 @@
       <view class="section card" wx:if="{{role === 'electrician' && (order.status === 'in_progress' || (order.status === 'pending_repair_payment' && !order.offsite_finance.feePaymentPending && !order.offsite_finance.feePaid && !order.offsite_finance.feePaymentReview))}}">
         <view class="section-title">完成服务与工费</view>
         <view class="offsite-form-item"><text class="offsite-form-label">已完成的服务内容（必填）</text><textarea class="offsite-textarea" placeholder="填写已经完成的服务内容" maxlength="1000" value="{{content}}" bindinput="inputContent" disabled="{{busy}}" /></view>
-        <view wx:if="{{!order.isFixedPrice}}" class="offsite-form-item"><text class="offsite-form-label">工费总额（含15%平台费）</text><input class="offsite-input" type="digit" placeholder="请输入双方约定的工费总额" value="{{amount}}" bindinput="inputAmount" disabled="{{busy}}" /></view>
+        <view wx:if="{{!order.isFixedPrice}}" class="offsite-form-item"><text class="offsite-form-label">工费总额</text><input class="offsite-input" type="digit" placeholder="请输入双方约定的工费总额" value="{{amount}}" bindinput="inputAmount" disabled="{{busy}}" /></view>
         <text wx:if="{{!order.isFixedPrice}}" class="offsite-hint"><text class="display-money">200元</text>订单押金不抵扣工费，提交后由用户确认并另行支付。</text>
         <button class="offsite-button secondary {{busy ? 'is-disabled' : ''}}" bindtap="chooseImages" disabled="{{busy}}">上传服务凭证（可选，已选{{images.length}}张）</button>
         <view wx:for="{{images}}" wx:key="*this" class="offsite-proof-row"><text>已选凭证{{index + 1}}</text><text class="offsite-remove" data-index="{{index}}" bindtap="removeImage">移除</text></view>
