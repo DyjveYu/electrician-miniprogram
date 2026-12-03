@@ -1,5 +1,5 @@
 <view class="home-viewport">
-  <view class="home-navigation {{currentRole === 'electrician' ? 'home-navigation-electrician' : (currentRole === 'user' || currentRole === 'enterprise' ? 'home-navigation-order' : '')}}">
+  <view class="home-navigation {{currentRole === 'electrician' ? 'home-navigation-electrician' : (currentRole === 'user' || currentRole === 'enterprise' ? 'home-navigation-order' : '')}} {{currentRole === 'user' ? 'home-navigation-personal' : ''}}">
     <view class="home-status-bar" style="height: {{navTop}}px;" aria-hidden="true"></view>
     <view class="home-navigation-body" style="height: {{navHeight}}px; padding: 0 {{navInset}}px;">
       <text class="home-navigation-title">找电工 上着安</text>

@@ -379,10 +379,11 @@
 .home-brand-footer { background: #fff; color: #687a71; font-size: 22rpx; line-height: 1.5; padding: 40rpx 32rpx; padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); text-align: center; }
 
 .home-viewport { --order-home-background: #f3f3f3; display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #fff; }
-.home-navigation { flex: 0 0 auto; background: #fff; color: #000; }
-.home-status-bar { background: #0F9D58; }
-.home-navigation-electrician { background: #009988; color: #fff; }
+.home-navigation { --home-status-background: #0F9D58; flex: 0 0 auto; background: #fff; color: #000; }
+.home-status-bar { background: var(--home-status-background); }
+.home-navigation-electrician { background: var(--home-status-background); color: #fff; }
 .home-navigation-order { background: #10974b; color: #fff; }
+.home-navigation-order.home-navigation-personal { background: var(--home-status-background); }
 .home-navigation-order .home-navigation-title { letter-spacing: 3rpx; }
 .home-navigation-body { box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .home-navigation-title { flex-shrink: 0; font-size: 17px; line-height: 1.25; font-weight: 600; white-space: nowrap; }
