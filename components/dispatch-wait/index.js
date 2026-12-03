@@ -2,6 +2,7 @@ const { formatTime } = require('../../utils/util');
 
 Component({
   properties:{
+    listCard: { type: Boolean, value: false },
     detailCard: { type: Boolean, value: false },
     order:{type:Object,observer(order) {
       const value = order?.dispatch_wait;

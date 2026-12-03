@@ -4,7 +4,7 @@
   <!-- 订单列表 -->
   <view class="order-list">
     <view
-      class="order-item"
+      class="order-item {{item.displayStatus === 'completed' || item.displayStatus === 'completed_settled' ? 'order-item-completed' : ''}}"
       wx:for="{{orders}}"
       wx:key="id"
       bindtap="viewOrderDetail"
@@ -16,7 +16,7 @@
         <view class="detail-link">详情<view class="nav-chevron" aria-hidden="true"></view></view>
       </view>
 
-      <dispatch-wait wx:if="{{item.dispatch_wait}}" order="{{item}}" />
+      <dispatch-wait wx:if="{{item.dispatch_wait}}" order="{{item}}" list-card />
       <!-- 订单信息 -->
       <view class="order-info-list">
         <view class="info-item">
