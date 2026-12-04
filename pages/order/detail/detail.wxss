@@ -284,6 +284,13 @@
   gap: 15rpx;
 }
 
+.update-form .amount-input,
+.update-form .work-content-input,
+.work-form .work-content-input,
+.work-field-placeholder {
+  font-size: 32rpx;
+}
+
 .work-image-item {
   position: relative;
   width: 150rpx;

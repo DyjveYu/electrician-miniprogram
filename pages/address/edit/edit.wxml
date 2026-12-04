@@ -15,6 +15,14 @@
         </view>
       </view>
 
+      <picker wx:if="{{formData.province && !formData.district}}" mode="region" value="{{[formData.province, formData.city, formData.district]}}" bindchange="confirmAddressRegion">
+        <view class="form-item">
+          <text class="label">区县</text>
+          <text class="placeholder">请选择区县</text>
+          <view class="nav-chevron" aria-hidden="true"></view>
+        </view>
+      </picker>
+
       <view class="form-item">
         <text class="label">详细地址</text>
         <textarea

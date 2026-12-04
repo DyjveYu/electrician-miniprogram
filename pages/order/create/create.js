@@ -3,6 +3,7 @@ const projectOrder = require('../../../utils/projectOrder');
 const enterpriseSession = require('../../../utils/enterpriseSession');
 const orderEntry = require('../../../utils/orderEntry');
 const personalOrder = require('../../../utils/personalOrder');
+const { formatAddress, detailOnly } = require('../../../utils/serviceAddressText');
 // pages/order/create/create.js
 const plugin = requirePlugin('WechatSI')
 const manager = plugin.getRecordRecognitionManager()
@@ -421,9 +422,9 @@ require('../../../utils/visitCapture').register(Page, {
 
   _applyAddress(address) {
     if (!this._current()) return;
-    this.setData({ selectedAddress: address, selectedAddressStr: `${address.province}${address.city}${address.district}${address.detail}`,
+    this.setData({ selectedAddress: address, selectedAddressStr: formatAddress(address, address.detail),
       contactName: address.contactName, contactPhone: address.contactPhone, latitude: address.latitude, longitude: address.longitude,
-      projectRegion: [address.province, address.city, address.district], projectAddressDetail: address.detail,
+      projectRegion: [address.province, address.city, address.district], projectAddressDetail: detailOnly(address, address.detail),
       addressError: '' });
     this.updateAddressSubmit();
   },

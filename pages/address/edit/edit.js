@@ -1,5 +1,6 @@
 const enterpriseSession = require('../../../utils/enterpriseSession');
 const orderEntry = require('../../../utils/orderEntry');
+const { detailOnly } = require('../../../utils/serviceAddressText');
 // pages/address/edit/edit.js
 require('../../../utils/visitCapture').register(Page, {
   data: {
@@ -64,6 +65,7 @@ require('../../../utils/visitCapture').register(Page, {
             longitude: typeof item.longitude !== 'undefined' ? item.longitude : null,
             isDefault: !!(item.is_default || item.isDefault)
           };
+          mapped.detail = detailOnly(mapped, mapped.detail);
           if (this.data.singleAddress) {
             mapped.contactSalutation = item.contact_salutation === 'ms' ? 'ms' : 'mr';
           }
@@ -129,7 +131,7 @@ require('../../../utils/visitCapture').register(Page, {
           'formData.province': parsed.province,
           'formData.city': parsed.city,
           'formData.district': parsed.district,
-          'formData.detail': res.address, // 将详细地址填入
+          'formData.detail': detailOnly(parsed, res.address),
           'formData.latitude': res.latitude,
           'formData.longitude': res.longitude
         });
@@ -259,6 +261,17 @@ parseAddress(addressStr) {
     this.setData({ 'formData.detail': e.detail.value });
   },
 
+  confirmAddressRegion(e) {
+    const [province, city, district] = e.detail.value;
+    const region = { province, city, district };
+    this.setData({
+      'formData.province': province,
+      'formData.city': city,
+      'formData.district': district,
+      'formData.detail': detailOnly(region, this.data.formData.detail)
+    });
+  },
+
   // 切换默认地址
   toggleDefault() {
     this.setData({ 'formData.isDefault': !this.data.formData.isDefault });
@@ -284,6 +297,7 @@ parseAddress(addressStr) {
 
     // ① 直接使用 formData
     const { contactSalutation, ...fields } = this.data.formData;
+    fields.detail = detailOnly(fields, fields.detail);
     const formData = this.data.singleAddress ? { ...fields, contactSalutation: contactSalutation || 'mr' } : fields;
     // ② 打印确认实际提交的数据
 
@@ -369,6 +383,10 @@ parseAddress(addressStr) {
     }
     if (!city) {
       wx.showToast({ title: '请选择城市', icon: 'none' });
+      return false;
+    }
+    if (!district) {
+      wx.showToast({ title: '请选择区县', icon: 'none' });
       return false;
     }
 

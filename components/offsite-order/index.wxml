@@ -75,8 +75,8 @@
 
       <view class="section card" wx:if="{{role === 'electrician' && (order.status === 'in_progress' || (order.status === 'pending_repair_payment' && !order.offsite_finance.feePaymentPending && !order.offsite_finance.feePaid && !order.offsite_finance.feePaymentReview))}}">
         <view class="section-title">完成服务与工费</view>
-        <view class="offsite-form-item"><text class="offsite-form-label">已完成的服务内容（必填）</text><textarea class="offsite-textarea" placeholder="填写已经完成的服务内容" maxlength="1000" value="{{content}}" bindinput="inputContent" disabled="{{busy}}" /></view>
-        <view wx:if="{{!order.isFixedPrice}}" class="offsite-form-item"><text class="offsite-form-label">工费总额</text><input class="offsite-input" type="digit" placeholder="请输入双方约定的工费总额" value="{{amount}}" bindinput="inputAmount" disabled="{{busy}}" /></view>
+        <view class="offsite-form-item"><text class="offsite-form-label">已完成的服务内容（必填）</text><textarea class="offsite-textarea" placeholder="填写已经完成的服务内容" placeholder-class="offsite-work-field-placeholder" maxlength="1000" value="{{content}}" bindinput="inputContent" disabled="{{busy}}" /></view>
+        <view wx:if="{{!order.isFixedPrice}}" class="offsite-form-item"><text class="offsite-form-label">工费总额</text><input class="offsite-input" type="digit" placeholder="请输入双方约定的工费总额" placeholder-class="offsite-work-field-placeholder" value="{{amount}}" bindinput="inputAmount" disabled="{{busy}}" /></view>
         <text wx:if="{{!order.isFixedPrice}}" class="offsite-hint"><text class="display-money">200元</text>订单押金不抵扣工费，提交后由用户确认并另行支付。</text>
         <button class="offsite-button secondary {{busy ? 'is-disabled' : ''}}" bindtap="chooseImages" disabled="{{busy}}">上传服务凭证（可选，已选{{images.length}}张）</button>
         <view wx:for="{{images}}" wx:key="*this" class="offsite-proof-row"><text>已选凭证{{index + 1}}</text><text class="offsite-remove" data-index="{{index}}" bindtap="removeImage">移除</text></view>

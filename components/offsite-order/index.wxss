@@ -17,6 +17,7 @@
 .offsite-input, .offsite-textarea, .offsite-picker { box-sizing: border-box; width: 100%; min-width: 0; padding: 20rpx 24rpx; border: 2rpx solid #e9efeb; border-radius: 22rpx; background: #f5f7f5; color: #172d25; font-size: calc(28rpx + var(--detail-body-increase, 1px)); line-height: 1.8; }
 .offsite-input { min-height: 96rpx; height: 96rpx; }
 .offsite-textarea { min-height: 200rpx; height: 220rpx; }
+.offsite-input, .offsite-textarea, .offsite-work-field-placeholder { font-size: 32rpx; }
 .offsite-picker { margin-bottom: 24rpx; color: #956321; }
 .offsite-picker-hint { float: right; color: #687a71; font-size: calc(24rpx + var(--detail-body-increase, 1px)); }
 .offsite-button { display: block; box-sizing: border-box; width: 100%; min-height: 88rpx; height: auto; margin: 20rpx 0 0; padding: 20rpx 24rpx; border: 2rpx solid transparent; border-radius: 22rpx; font-size: 28rpx; font-weight: 500; line-height: 1.6; white-space: normal; box-shadow: none; }

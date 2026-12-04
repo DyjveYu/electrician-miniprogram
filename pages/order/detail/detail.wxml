@@ -188,6 +188,7 @@
           <input
             class="amount-input"
             placeholder="请输入工单费"
+            placeholder-class="work-field-placeholder"
             value="{{updateAmount}}"
             bindinput="onUpdateAmountInput"
             type="digit"
@@ -198,6 +199,7 @@
             <textarea
               class="work-content-input"
               placeholder="填写服务内容"
+              placeholder-class="work-field-placeholder"
               value="{{updateContent}}"
               bindinput="onUpdateContentInput"
               maxlength="500"
@@ -276,6 +278,7 @@
           <textarea
             class="work-content-input"
             placeholder="请详细描述维修过程和结果"
+            placeholder-class="work-field-placeholder"
             value="{{workContent}}"
             bindinput="onWorkContentInput"
             maxlength="500"

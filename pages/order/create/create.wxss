@@ -172,6 +172,15 @@
   line-height: 56rpx;
 }
 
+.site-image-add-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .add-image::after,
 .remove-image::after {
   border: 0;
@@ -802,9 +811,6 @@
 .enterprise-service-card.selected { background: var(--clean-mint); border-color: var(--clean-green); color: var(--clean-green); }
 .enterprise-service-card .service-radio { position: absolute; opacity: 0; width: 1rpx; height: 1rpx; }
 .service-caption { display: block; font-size: 25rpx; margin-top: 4rpx; }
-.enterprise-cert-options { display: flex; flex-wrap: wrap; gap: 8rpx; }
-.enterprise-cert-options .cert-radio { flex: 1; min-width: 160rpx; margin-right: 0; white-space: nowrap; font-size: 26rpx; }
-.enterprise-cert-options checkbox { transform: scale(.8); transform-origin: left center; margin-right: -8rpx; }
 .enterprise-count-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16rpx; }
 .enterprise-count-control { flex: 1; display: flex; align-items: center; gap: 12rpx; font-size: 28rpx; white-space: nowrap; }
 .enterprise-count { box-sizing: border-box; min-width: 100rpx; padding: 18rpx 16rpx; text-align: center; border: 2rpx solid var(--clean-green); border-radius: 22rpx; background: var(--clean-mint); color: var(--clean-text); }
@@ -842,8 +848,7 @@
 .order-create-navigation .create-navigation-action::after { border: 0; }
 .order-create-form { padding: 16rpx 16rpx calc(152rpx + env(safe-area-inset-bottom)); background: #f4f5f5; }
 .order-create-form > .form-section { margin-bottom: 14rpx; padding: 14rpx 18rpx; }
-.order-create-form .service-type-section .section-title,
-.personal-order-form > .form-section > .section-title { padding-bottom: 12rpx; border-bottom: 1rpx solid #aecac2; }
+.order-create-form > .form-section > .section-title { padding-bottom: 12rpx; border-bottom: 1rpx solid #aecac2; }
 .order-create-form .enterprise-service-options { justify-content: space-between; padding: 0 10rpx 6rpx; }
 .order-create-form .enterprise-service-card {
   flex: 0 1 38%;
@@ -893,28 +898,28 @@
 
 .create-navigation-return { display: flex; align-items: center; }
 
-.personal-order-form > .form-section .desc-textarea,
-.personal-order-form > .form-section .personal-field-placeholder,
-.personal-order-form > .form-section .placeholder {
+.order-create-form > .form-section .desc-textarea,
+.order-create-form > .form-section .order-field-placeholder,
+.order-create-form > .form-section .placeholder {
   font-size: 18px;
   font-weight: 500;
   color: #666666;
 }
 
-.personal-order-form > .form-section .form-item .value {
+.order-create-form > .form-section .form-item .value {
   color: #222222;
 }
 
-.personal-order-form > .form-section .required {
+.order-create-form > .form-section .required {
   color: #ff5500;
 }
 
-.personal-order-form .enterprise-service-options {
+.order-create-form .enterprise-service-options {
   padding-left: 0;
   padding-right: 0;
 }
 
-.personal-order-form .enterprise-service-card {
+.order-create-form .enterprise-service-card {
   flex: 1 1 0;
   text-align: center;
   font-size: 17px;
@@ -922,24 +927,24 @@
   color: #222222;
 }
 
-.personal-order-form .service-caption {
+.order-create-form .service-caption {
   font-size: 15px;
   font-weight: 500;
   color: #666666;
 }
 
-.personal-order-form .electricity-type-item {
+.order-create-form .electricity-type-item {
   font-size: 15px;
   color: #222222;
 }
 
-.personal-cert-options {
+.order-cert-options {
   display: flex;
   flex-wrap: wrap;
   gap: 12rpx;
 }
 
-.personal-cert-options .cert-radio {
+.order-cert-options .cert-radio {
   font-size: 15px;
   font-weight: 500;
   color: #222222;

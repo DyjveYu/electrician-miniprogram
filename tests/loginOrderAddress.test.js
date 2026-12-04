@@ -3,6 +3,29 @@ const assert = require('node:assert/strict');
 const { harness } = require('./helpers/contentHarness');
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 const raw = (id = 2, district = '测试区') => ({ id, province: '测试省', city: '测试市', district, detail_address: '测试街1号', contact_name: '测试联系人', contact_phone: '13900000111' });
+
+test('only a matching leading region is stripped from map and legacy addresses', () => {
+  const { detailOnly, formatAddress } = require('../utils/serviceAddressText');
+  const region = { province: '黑龙江省', city: '哈尔滨市', district: '南岗区' };
+  assert.equal(detailOnly(region, '黑龙江省哈尔滨市南岗学府路74号'), '学府路74号');
+  assert.equal(formatAddress(region, '黑龙江省哈尔滨市南岗区学府路74号'), '黑龙江省哈尔滨市南岗区学府路74号');
+  assert.equal(detailOnly(region, '南岗学府路74号'), '南岗学府路74号');
+  assert.equal(detailOnly(region, '黑龙江省哈尔滨市南岗街74号'), '黑龙江省哈尔滨市南岗街74号');
+  assert.equal(detailOnly({ ...region, district: '' }, '黑龙江省哈尔滨市南岗学府路74号'), '黑龙江省哈尔滨市南岗学府路74号');
+  assert.equal(formatAddress({ province: '北京市', city: '北京市', district: '丰台区' }, '北京市北京市丰台区某路'), '北京市丰台区某路');
+});
+
+test('personal and enterprise address editing removes a full map prefix after district confirmation', () => {
+  for (const role of ['user', 'enterprise']) {
+    const h = harness(); h.login(role);
+    const page = h.page('pages/address/edit/edit.js');
+    page.onLoad();
+    page.setData({ 'formData.detail': '黑龙江省哈尔滨市南岗学府路74号' });
+    page.confirmAddressRegion({ detail: { value: ['黑龙江省', '哈尔滨市', '南岗区'] } });
+    assert.equal(page.data.formData.district, '南岗区');
+    assert.equal(page.data.formData.detail, '学府路74号');
+  }
+});
 function create(role = 'user') {
   const h = harness(); h.login(role);
   const page = h.page('pages/order/create/create.js');

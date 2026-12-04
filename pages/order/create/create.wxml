@@ -10,7 +10,7 @@
     <text class="create-navigation-title">{{userType === 'enterprise' ? '创建企业订单' : '创建个人订单'}}</text>
   </view>
 </view>
-<view class="page-container order-create-form {{userType === 'user' ? 'personal-order-form' : ''}}">
+<view class="page-container order-create-form">
   <view class="address-error" wx:if="{{submissionUncertain}}"><text>提交结果未确认，请先查看我的订单，避免重复下单</text><button bindtap="viewOrders">查看我的订单</button></view>
   <!-- 单日快修 / 个人用户表单 -->
 
@@ -30,7 +30,7 @@
         <text>{{isRecording ? '录音中…' : '语音转文字'}}</text>
       </button>
     </view>
-    <textarea placeholder="订单服务需求文字描述，请填写主要需求：例如：灯不亮了；安装电热水器；修空调" placeholder-class="{{userType === 'user' ? 'personal-field-placeholder' : ''}}"
+    <textarea placeholder="订单服务需求文字描述，请填写主要需求：例如：灯不亮了；安装电热水器；修空调" placeholder-class="order-field-placeholder"
               value="{{description}}"
               bindinput="onDescriptionInput"
               maxlength="150"
@@ -46,7 +46,9 @@
         <image src="{{item}}" class="uploaded-image" mode="aspectFill" />
         <button class="remove-image" bindtap="removeSiteImage" data-index="{{index}}" disabled="{{submitting || createdOrderId}}" aria-label="删除图片">×</button>
       </view>
-      <button class="add-image site-image-tile" bindtap="chooseImage" wx:if="{{images.length < siteImageLimit}}" disabled="{{submitting || createdOrderId}}" aria-label="添加现场图片">+</button>
+      <button class="add-image site-image-tile" bindtap="chooseImage" wx:if="{{images.length < siteImageLimit}}" disabled="{{submitting || createdOrderId}}" aria-label="添加现场图片">
+        <image class="site-image-add-icon" src="/images/content-ui/landscape.svg" mode="aspectFill" aria-hidden="true" />
+      </button>
     </view>
   </view>
 
@@ -68,10 +70,10 @@
 
   <view class="form-section">
     <view class="section-title">{{userType === 'enterprise' ? '电工需要' : '电工资质'}} <text wx:if="{{userType !== 'enterprise'}}" class="required">*</text></view>
-    <checkbox-group class="{{userType === 'enterprise' ? 'enterprise-cert-options' : 'personal-cert-options'}}" bindchange="onRequiredCertChange">
-      <label class="cert-radio {{userType === 'enterprise' ? 'display-checkbox-label' : ''}}"><checkbox value="low_voltage" checked="{{lowCertChecked}}" color="{{userType === 'enterprise' ? '#16835c' : '#09bb07'}}" />低压电工</label>
-      <label class="cert-radio {{userType === 'enterprise' ? 'display-checkbox-label' : ''}}"><checkbox value="high_voltage" checked="{{highCertChecked}}" color="{{userType === 'enterprise' ? '#16835c' : '#09bb07'}}" />高压电工</label>
-      <label class="cert-radio {{userType === 'enterprise' ? 'display-checkbox-label' : ''}}"><checkbox value="construction" checked="{{constructionCertChecked}}" color="{{userType === 'enterprise' ? '#16835c' : '#09bb07'}}" />建筑电工</label>
+    <checkbox-group class="order-cert-options" bindchange="onRequiredCertChange">
+      <label class="cert-radio"><checkbox value="low_voltage" checked="{{lowCertChecked}}" color="#09bb07" />低压电工</label>
+      <label class="cert-radio"><checkbox value="high_voltage" checked="{{highCertChecked}}" color="#09bb07" />高压电工</label>
+      <label class="cert-radio"><checkbox value="construction" checked="{{constructionCertChecked}}" color="#09bb07" />建筑电工</label>
     </checkbox-group>
     <text wx:if="{{userType === 'user' && !requiredCertType}}" class="personal-cert-error">请至少选择一项电工资质</text>
   </view>
